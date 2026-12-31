@@ -13,6 +13,7 @@
  *     `description` where the host supports one.
  *  7. Gemini CLI and OpenCode adapters point at in-repo instruction/plugin files.
  *  8. Backtick repo-relative paths in any *.md exist on disk (dead-path check).
+ * 10. Trigger-routing evals pass (evals/run-triggers.js).
  *  9. AGENTS.md carries the safety rules the code-writing skill has (no silent
  *     weaker portable digest).
  *
@@ -378,6 +379,17 @@ try {
 }
 if (agents !== undefined && copilot !== undefined && agents !== copilot) {
   fail('Drift: .github/copilot-instructions.md body does not match AGENTS.md');
+}
+
+// 10: trigger-routing evals (run here so CI, which runs validate.js, covers them)
+try {
+  require('child_process').execFileSync(
+    process.execPath,
+    [path.join(root, 'evals', 'run-triggers.js')],
+    { stdio: 'pipe', encoding: 'utf8' }
+  );
+} catch (e) {
+  fail(`Trigger evals failed: ${(e.stderr || e.stdout || e.message).trim()}`);
 }
 
 if (warnings.length) {
