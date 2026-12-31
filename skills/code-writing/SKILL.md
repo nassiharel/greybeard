@@ -134,6 +134,7 @@ Gut-check: *"Is this delegation reducing risk, or just hiding work?"*
 - Non-trivial logic (a branch, loop, parser, money, security, or data write) leaves one runnable behavioral check behind: an existing targeted test, a small new test, or a focused assertion/self-check. Probe boundary values (below, on, above limits).
 - Write honest tests: derive expected values as independent literals (never reuse the implementation's helper/formula), mock only true system boundaries (network, clock, RNG), and poll on conditions with timeouts instead of arbitrary `sleep()`.
 - Run the narrowest existing command that covers the behavior, then widen to the full suite when you touched shared code, contracts, schemas, or auth.
+- For a bug fix, revert-verify: test passes with the fix, fails with only your hunk reverted, passes again restored. A test green both ways proves nothing.
 - Evidence expires on the next edit: rerun after your last change. Zero tests selected, skipped tests, or a pipe hiding the exit code is not a pass.
 - Before done, search for `[DEBUG-` (untracked files too) and delete probes and throwaway harnesses.
 - Read the exit code and output. Fix failures caused by your change, and report any pre-existing failing tests you observed by name — never omit red output.

@@ -119,7 +119,13 @@ You should see smaller diffs, fewer invented abstractions, earlier clarifying qu
 root-cause debugging, review feedback checked before implementation, honest tests, and final answers
 that lead with what changed and what was verified.
 
-See [`examples/`](examples/) for small before/after proof cases. Trigger-routing evals live in `evals/` (`node evals/run-triggers.js`).
+See [`examples/`](examples/) for small before/after proof cases. Evals live in `evals/`:
+trigger-routing in CI (`node evals/run-triggers.js`), plus Tier 3 behavioral cases
+(`evals/cases/`, Anthropic skill-creator `evals.json` schema) run with vs without the skill.
+First behavioral run (2026-12-31, 3 scenarios, n=1 per cell, directional not a benchmark):
+**with skill 11/11 expectations, without 9/11** — including a loss that changed the skill:
+neither condition revert-verified a bug fix until that rule moved from a reference file into
+the main Verify loop. Per-expectation evidence: `evals/results/2026-12-31-code-writing.json`.
 
 ## Philosophy
 
