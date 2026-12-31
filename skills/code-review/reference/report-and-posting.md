@@ -24,7 +24,7 @@
 
 ---
 **Summary:** Engineering: <N> (worst: #1) | Standards: <N> (worst: #2) | Spec: <N> (worst: #3)
-**Verdict:** Ship. *(or: Fix 1 and 3 first.)*
+**Verdict:** Ship. *(or: Fix 1 and 3 first. / Partial — <what was not reviewed>.)*
 **Lean:** -<N> lines possible. *(only when lean/dead-code findings exist)*
 **Not checked:** <one line if anything couldn't be verified>
 ```

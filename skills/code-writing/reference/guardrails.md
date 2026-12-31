@@ -1,6 +1,6 @@
 # Code Writing — Guardrails, Red Flags & Output
 
-Load this file when a change feels tempted to cut corners, over-abstract, skip verification, or over-explain.
+Load this file before touching auth, data, migrations, money, or deletion, and before reporting done on a multi-file diff.
 
 ## Safety Floor
 
@@ -29,7 +29,7 @@ Before finishing, scan your diff for LLM-specific clutter:
 - **Redundant type annotations** where compiler inference is complete and clear.
 - **Shape-filler boilerplate** (empty stub interfaces, pass-through wrappers, copy-pasted field maps).
 - **Test-only hooks on production classes** (e.g. `resetForTesting()`, `destroyForTest()`).
-- **Untagged debug leftovers** or `sleep()` calls papered over async tests.
+- **Debug leftovers** or `sleep()` calls papered over async tests.
 
 ---
 
@@ -54,8 +54,6 @@ If you catch yourself thinking any of these, pause and re-check the facts:
 
 ## Rationalizations
 
-Violating the letter of a guardrail is violating its spirit.
-
 | Excuse | Reality |
 |--------|---------|
 | "I'll add flexibility now." | Future flexibility without a real second case is present-day debt. |
@@ -67,6 +65,8 @@ Violating the letter of a guardrail is violating its spirit.
 | "I'll just suppress the lint/type error." | Suppressions hide real defects and erode the safety floor. |
 | "The review says so." | Review comments are hypotheses. Verify them. |
 | "The user wants speed." | Random fixes and bloated diffs are slower. |
+| "The subagent said it passed." | That is a claim. Read the diff and rerun the check. |
+| "It passed before my last edit." | Then it is unverified. Run it again. |
 | "I can't verify here." | Maybe. Name the exact blocker and remaining check. |
 | "More explanation shows rigor." | Rigor is in the diff and the evidence. Cut prose. |
 
@@ -76,19 +76,15 @@ Violating the letter of a guardrail is violating its spirit.
 
 **Short is good. Ambiguous is not.**
 
-- Lead with the answer or outcome.
-- Drop filler, pleasantries, hedging, throat-clearing, and tool narration.
-- Keep technical terms, code symbols, commands, API names, and exact error strings intact.
 - Use fragments when clear. Use full sentences when order, safety, or nuance matters.
 - No decorative tables or long logs unless asked; quote the decisive line.
 - Explain tradeoffs only when they change the decision.
-- Include rollback or migration notes for hard-to-reverse changes.
 
 ### Default Final Shapes
 
 **Completed change:**
 ```text
-Done: <outcome>. <Key evidence or caveat>.
+Done: <outcome>. Verified: <command> → <result>. Not done or not checked: <item and why, or none>. Assumed: <choices made for the user, or none>.
 ```
 
 **Meaningful choice before editing:**
@@ -100,7 +96,5 @@ Options:
 
 **Unverified / blocked:**
 ```text
-Done: <outcome>. Not verified: <exact check not run> because <exact blocker>.
+Changed, not verified: <outcome>. Check not run: <exact check> because <exact blocker>.
 ```
-
-If the user asked for a report, walkthrough, or plan, detail is the work. Provide it fully.

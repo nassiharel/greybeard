@@ -14,7 +14,7 @@ greybeard is one unified operating discipline for that:
 
 1. **Think from facts** - surface load-bearing assumptions, ask only questions that change the implementation, and push back when the request is unsafe or overbuilt.
 2. **Build the minimum** - reuse what exists, prefer stdlib and native platform features, avoid speculative dependencies and abstractions.
-3. **Debug systematically** - reproduce, read the full error, trace bad data to its source, form one hypothesis, and fix the root cause.
+3. **Debug systematically** - reproduce, read the full error, trace bad data to its source, rank 2-3 hypotheses, and fix the root cause.
 4. **Cut surgically** - every changed line traces to the request, verified root cause, or cleanup created by the change.
 5. **Use agents like tools** - delegate only independent or review-worthy work, with complete task-specific context.
 6. **Verify before done** - run the narrowest check that proves the behavior, then report the result plainly.

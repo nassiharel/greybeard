@@ -9,6 +9,7 @@ Load this file in Step 3 when reviewing non-trivial diffs (especially security, 
 - **Stringly-typed dispatch:** Flag `getattr()` with string method names or dicts mapping to method-name strings that silently break on rename without a compile/type error.
 - **Error-path & constructor leaks:** Flag handles, connections, timers, or locks leaked when init/constructors fail midway.
 - **Silent retry killers:** Flag `try/except` blocks that swallow exceptions inside retrying jobs/tasks (e.g. Celery `autoretry_for`, queue consumers), silently disabling retries.
+- **Duplicate side effects:** A timeout means unknown, not failed. Retried writes, payments, and messages need a stable idempotency key claimed atomically.
 
 ### Security, Auth & Blast Radius
 - **SSRF:** Server-side URL fetches (and overridable base URLs/hosts used in authenticated requests) must enforce `https://`, a host allowlist, and private/reserved IP blocking.
@@ -19,6 +20,7 @@ Load this file in Step 3 when reviewing non-trivial diffs (especially security, 
 
 ### Contracts, API Compatibility & DB Migrations
 - **API backward compatibility:** Beyond removed/renamed fields, flag **tightened validation** (optional → required, narrowed values), changed status codes, error shapes, or pagination on existing endpoints.
+- **Rolling deploys:** Old and new code run together. Flag any schema or contract step that breaks either version, and drops or renames shipped with the code that stops using them.
 - **DB migrations:** Flag table-rewriting / non-INSTANT DDL (e.g. `MODIFY COLUMN` type change, `ADD INDEX` / `FULLTEXT`, `STORED` generated columns, PK changes, positional `AFTER` columns, `ON UPDATE` defaults) and unindexed/unbounded bulk `UPDATE`/`DELETE` judged against **worst-case prod/tenant table size** — never dev or a single small reference tenant.
 
 ### Cache Traps
