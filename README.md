@@ -19,14 +19,29 @@ greybeard is one unified operating discipline for that:
 5. **Use agents like tools** - delegate only independent or review-worthy work, with complete task-specific context.
 6. **Verify before done** - run the narrowest check that proves the behavior, then report the result plainly.
 
-## Skills
+## Start with code-review
 
-greybeard ships two focused skills under `skills/`:
+The flagship is **code-review**: a multi-axis review (Engineering & Quality,
+Standards & Architecture, Spec Compliance) with an evidence gate — every
+Must-fix must name a reachable call path, and the reviewer must try to refute
+its own findings before posting them. Self Review for your own branch, Review
+Other for someone else's MR/PR, follow-up passes that verify resolved threads
+against the code. Install it alone:
+
+```bash
+npx skills add nassiharel/greybeard --skill code-review
+```
+
+## The pair
+
+greybeard ships two focused skills under `skills/`; code-review is the
+standalone piece, **code-writing** is its pair — the judgment discipline that
+stops the slop before review has to catch it:
 
 | Skill | Path | When it activates |
 |-------|------|-------------------|
+| **code-review** | `skills/code-review/SKILL.md` | Multi-axis code review in Self Review or Review Other mode |
 | **code-writing** | `skills/code-writing/SKILL.md` | Ambiguous requests, bloat, drive-by edits, random fixes, unverified done |
-| **code-review** | `skills/code-review/SKILL.md` | Multi-axis code review (Engineering & Quality, Standards & Architecture, Spec Compliance) in Self Review or Review Other mode |
 
 Each skill keeps its core loop in `SKILL.md` and loads deeper checklists/playbooks from its `reference/` folder on demand.
 
@@ -35,10 +50,9 @@ Each skill keeps its core loop in `SKILL.md` and loads deeper checklists/playboo
 ### `npx skills`
 
 ```bash
-npx skills add nassiharel/greybeard
+npx skills add nassiharel/greybeard --skill code-review   # flagship, standalone
+npx skills add nassiharel/greybeard                        # both skills
 ```
-
-This installs the reusable skills from `skills/code-writing/` and `skills/code-review/`.
 
 ### Claude Code plugin
 
