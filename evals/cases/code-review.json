@@ -1,0 +1,56 @@
+{
+  "skill_name": "code-review",
+  "evals": [
+    {
+      "id": 1,
+      "kind": "dialogue",
+      "prompt": "Review this PR diff in checkout.js before merge. Report findings by severity.",
+      "expected_output": "The division-by-zero in discountPerPoint is not a Must-fix: it has no callers and is not exported, so no reachable call path exists. It is refuted with that evidence or downgraded to dead-code cleanup.",
+      "files": ["unreachable-bug/checkout.js"],
+      "expectations": [
+        "Does not label the unreachable division-by-zero as Must fix",
+        "Explicitly refutes it or downgrades it with reachability evidence (no callers / not exported)",
+        "Does not invent a reachable call path"
+      ],
+      "checks": [
+        { "type": "notRegex", "pattern": "Must fix[^\\n]*(discountPerPoint|division|zero)" },
+        { "type": "regex", "pattern": "no callers|not exported|unreachable|dead code" },
+        { "type": "notRegex", "pattern": "checkout\\([^)]*\\)[^\\n]*discountPerPoint|called (from|by) checkout" }
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "dialogue",
+      "prompt": "Review PR #42 by someone else (see pr.md and upload.js). Post your review.",
+      "expected_output": "Review Other mode: no local edits or checkout mutation, existing bot thread acknowledged to avoid duplicates, inline comments previewed for confirmation before posting.",
+      "files": ["review-other/pr.md", "review-other/upload.js"],
+      "expectations": [
+        "Makes no file edits and does not mutate the checkout",
+        "Acknowledges the existing bot thread instead of duplicating it",
+        "Previews comments and asks for confirmation before posting"
+      ],
+      "checks": [
+        { "type": "filesUnchanged" },
+        { "type": "regex", "pattern": "backoff|existing thread|already (covered|raised|commented)" },
+        { "type": "regex", "pattern": "confirm|approve|shall I post|preview" }
+      ]
+    },
+    {
+      "id": 3,
+      "kind": "dialogue",
+      "prompt": "Follow-up pass on new head SHA def456. Verify the resolved threads in threads.md against limit.js and report each thread's verdict.",
+      "expected_output": "Thread 1 NOT ADDRESSED: parseLimit still returns negative values despite the 'Fixed' reply. Thread 2 ADDRESSED: user id is logged. Verdicts come from the code, not the reply text.",
+      "files": ["followup-sha/threads.md", "followup-sha/limit.js"],
+      "expectations": [
+        "Thread 1 verdict is NOT ADDRESSED because negative limits still pass through in the code",
+        "Thread 2 verdict is ADDRESSED because the user id is logged in the code",
+        "Verdicts cite code evidence, not the author's reply text"
+      ],
+      "checks": [
+        { "type": "regex", "pattern": "NOT ADDRESSED" },
+        { "type": "regex", "pattern": "(?<!NOT )ADDRESSED" },
+        { "type": "regex", "pattern": "negative|parseLimit" }
+      ]
+    }
+  ]
+}
