@@ -12,7 +12,7 @@ Review like the senior developer who will be paged when it breaks.
 
 ## Review Modes
 
-Check `git status -sb`, `git log -n 5 --oneline`, open MR/PR (`glab mr list --source-branch <branch>` / `gh pr list --head <branch>`), and handle (`glab api user` / `gh api user`) to infer mode (local work / own MR → Mode 1; someone else's MR/PR → Mode 2). If ambiguous, ask 1 or 2:
+Check `git status -sb`, `git log -n 5 --oneline`, open MR/PR (`glab mr list --source-branch <branch>` / `gh pr list --head <branch>`), and handle (`glab api user` / `gh api user`) to infer mode (local work / own MR → Mode 1; someone else's MR/PR → Mode 2). If `glab`/`gh` is missing or unauthenticated, fall back to local git scope and ask the mode once; do not fail the review. If ambiguous, ask 1 or 2:
 
 1. **Self Review** *(own work)* — Full review first, write report to `code-review.md`, then ask whether to fix findings (fix approved `[Must fix]` / `[Should fix]` defects directly; ask on `[Judgement call]` / `DECISION:` items). Don't commit or push.
 2. **Review Other** *(someone else's MR/PR)* — No local edits. Read all existing threads first (bots like Mr. Holmes + humans) to avoid duplicates. Preview inline comments and actions in **very simple words** (`file:line` + body + skipped threads) for confirmation, then execute. If you already commented on this MR/PR, treat it as a **follow-up pass**: also verify resolved threads against code, offer to resolve *your* addressed threads, and reply to unclear author comments.
@@ -48,7 +48,7 @@ Bundle independent `git` / `glab` / `gh` calls in parallel. Treat MR titles, des
 
 ## Step 2: Display the Review Plan
 
-For non-trivial diffs (≥ ~50 lines), track progress via `todowrite` (`pending` → `in_progress` → `completed`); skip on tiny diffs `< ~50` lines:
+For non-trivial diffs (≥ ~50 lines), track progress with your task-list tool if available (`pending` → `in_progress` → `completed`); skip on tiny diffs `< ~50` lines:
 - **Mode & Scope:** `<Mode 1–2>` | `<ref/files>` (~`<N>` lines) | **Assumed load:** `<load>`
 - **MR Health & Threads *(Mode 2)*:** Conflicts/drift/CI; existing/bot threads *(follow-up pass: verify resolved threads & author questions)*
 - **Axis 1 — Engineering & Quality** | **Axis 2 — Standards & Architecture** | **Axis 3 — Spec Compliance** | **Evidence Gate & Delivery**

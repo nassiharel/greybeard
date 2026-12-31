@@ -1,6 +1,6 @@
 # greybeard
 
-A compact, always-on version of the greybeard skill for agents that read project rules. The long-form skill lives in `skills/greybeard/SKILL.md`.
+A compact, always-on version of the greybeard skills for agents that read project rules. The long-form skills live in `skills/code-writing/SKILL.md` and `skills/code-review/SKILL.md`.
 
 **Less AI slop. More engineering judgment.** Understand the real problem, pick the simplest safe path, execute cleanly, and prove the result.
 
@@ -47,7 +47,7 @@ Root cause before fixes:
 3. Check recent changes and environment/config differences.
 4. Trace bad data backward to where it first becomes wrong.
 5. Compare with a working example in the same codebase.
-6. State one hypothesis.
+6. Rank 2-3 falsifiable hypotheses before editing.
 7. Make the smallest change that tests or fixes it.
 
 Fix at the shared source, not the first symptom path. After three failed fixes, stop and question the design or missing facts.
