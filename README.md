@@ -25,7 +25,7 @@ greybeard ships two focused skills under `skills/`:
 
 | Skill | Path | When it activates |
 |-------|------|-------------------|
-| **code-writing** | `skills/code-writing/SKILL.md` | Writing, refactoring, debugging, planning, or verifying code work |
+| **code-writing** | `skills/code-writing/SKILL.md` | Ambiguous requests, bloat, drive-by edits, random fixes, unverified done |
 | **code-review** | `skills/code-review/SKILL.md` | Multi-axis code review (Engineering & Quality, Standards & Architecture, Spec Compliance) in Self Review or Review Other mode |
 
 Each skill keeps its core loop in `SKILL.md` and loads deeper checklists/playbooks from its `reference/` folder on demand.

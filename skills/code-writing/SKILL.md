@@ -1,6 +1,6 @@
 ---
 name: code-writing
-description: Use when writing, refactoring, debugging, planning, or finishing code work, especially when a request risks ambiguity, bloat, blind agreement, random fixes, drive-by edits, unnecessary dependencies, premature abstraction, or unverified done claims. Triggers on simplest, minimal, yagni, overengineering, slop, and root cause.
+description: Use when a coding request is ambiguous, a change risks bloat, premature abstraction or unnecessary dependencies, edits drift into unrelated code, a fix is random instead of root-cause, or done is claimed without evidence. Triggers on simplest, minimal, yagni, overengineering, slop, drive-by, unverified.
 license: MIT
 ---
 
