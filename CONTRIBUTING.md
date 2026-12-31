@@ -80,11 +80,10 @@ Use **Conventional Commits** (`fix:`, `feat:`, `docs:`, `chore:` …) for commit
 
 Don't bump the `version` fields by hand — release-please owns versioning (it bumps every manifest
 listed in `release-please-config.json` from `.release-please-manifest.json`).
-The release workflow only tags and publishes the GitHub release when a release PR merges:
-this repo forbids GitHub Actions from creating pull requests, so a maintainer opens the
-release PR (e.g. `npx release-please release-pr --repo-url=https://github.com/nassiharel/greybeard`
-with a token), or enables "Allow GitHub Actions to create and approve pull requests" in
-repo settings and removes `skip-github-pull-request` from `.github/workflows/release.yml`.
+The release workflow runs release-please on every push to `main`: it opens (or updates)
+the release PR, and merging that PR tags the version and publishes the GitHub release.
+This requires "Allow GitHub Actions to create and approve pull requests" enabled in
+repo settings (Settings → Actions → General).
 If you change the canonical `description`, change it in every plugin or extension manifest together.
 
 ## Testing that a change actually changes behavior
