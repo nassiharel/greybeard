@@ -9,17 +9,21 @@ const agentsPath = path.join(root, 'AGENTS.md');
 const marker = '# greybeard';
 
 function readInstructions() {
-  return fs.readFileSync(agentsPath, 'utf8').trim();
+  try {
+    return fs.readFileSync(agentsPath, 'utf8').trim();
+  } catch {
+    return '';
+  }
 }
 
 function alreadyInjected(system) {
-  return system.some((entry) => typeof entry === 'string' && entry.includes(marker));
+  return system.some((entry) => typeof entry === 'string' && entry.trimStart().startsWith(marker));
 }
 
 export default async () => ({
   config: async (config) => {
     config.skills = config.skills || {};
-    config.skills.paths = config.skills.paths || [];
+    if (!Array.isArray(config.skills.paths)) config.skills.paths = [];
     if (!config.skills.paths.includes(skillsDir)) {
       config.skills.paths.push(skillsDir);
     }
@@ -29,8 +33,9 @@ export default async () => ({
     if (!Array.isArray(output.system)) {
       output.system = [];
     }
-    if (!alreadyInjected(output.system)) {
-      output.system.push(readInstructions());
+    const instructions = readInstructions();
+    if (instructions && !alreadyInjected(output.system)) {
+      output.system.push(instructions);
     }
   },
 });

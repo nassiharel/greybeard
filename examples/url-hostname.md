@@ -34,9 +34,10 @@ Let `URL` throw for invalid input unless the caller needs a softer error shape.
 ## Check
 
 ```js
-console.assert(
+import assert from "node:assert/strict";
+assert(
   new URL("https://api.example.com:8443/v1/users?limit=10").hostname === "api.example.com"
 );
-console.assert(new URL("https://user:pass@example.org/path").hostname === "example.org");
-console.assert(new URL("https://[2001:db8::1]:443/").hostname === "[2001:db8::1]");
+assert(new URL("https://user:pass@example.org/path").hostname === "example.org");
+assert(new URL("https://[2001:db8::1]:443/").hostname === "[2001:db8::1]");
 ```

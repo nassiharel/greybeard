@@ -17,7 +17,8 @@ statement. -->
 ## Checklist
 
 - [ ] **Observed failure** stated above (not just a rationale for nicer wording).
-- [ ] **Validation run:** `node .github/scripts/validate.js` passes.
+- [ ] **Validation run:** `node .github/scripts/validate.js` and `node evals/run-triggers.js` pass.
+- [ ] **Conventional commit / PR title** (`fix:`, `feat:`, `docs:` …) so release-please can cut a version.
 - [ ] **Portable files synced** if I touched rule content: `AGENTS.md` and
       `.github/copilot-instructions.md` bodies match (run `node .github/scripts/sync-rules.js`),
       and the plugin manifests share the canonical `description`. (Don't hand-bump `version` —

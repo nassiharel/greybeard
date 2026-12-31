@@ -76,6 +76,8 @@ CI (`.github/workflows/validate.yml`) fails if they drift, and also checks that:
   **same `version`** *and* the identical canonical `description` as `.claude-plugin/plugin.json`,
 - OpenCode config points at an in-repo plugin file.
 
+Use **Conventional Commits** (`fix:`, `feat:`, `docs:`, `chore:` …) for commit messages and PR titles — release-please derives versions and the changelog from them, and non-conventional commits never cut a release.
+
 Don't bump the `version` fields by hand — release-please owns versioning (it bumps every manifest
 listed in `release-please-config.json` from `.release-please-manifest.json` on merge to `main`).
 If you change the canonical `description`, change it in every plugin or extension manifest together.
@@ -83,8 +85,7 @@ If you change the canonical `description`, change it in every plugin or extensio
 ## Testing that a change actually changes behavior
 
 A skill is behavior-shaping text, not prose — validate it the way you'd validate code: by
-observing behavior, not by re-reading the wording. There's no automated eval harness (kept
-deliberately host-agnostic and zero-dependency), so do it by hand before a behavior-changing PR:
+observing behavior, not by re-reading the wording. Trigger-routing evals are automated (`node evals/run-triggers.js`, run in CI); behavioral proof is still by hand before a behavior-changing PR:
 
 1. **Establish a baseline.** Run the target scenario with the skill *absent* and capture what the
    agent does wrong — the exact rationalization or wrong turn, verbatim.

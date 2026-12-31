@@ -26,9 +26,10 @@ For `.env`, `path.extname(".env")` returns an empty string. If dotfiles need spe
 ## Check
 
 ```js
+import assert from "node:assert/strict";
 import path from "node:path";
 
-console.assert(path.extname("report.final.csv") === ".csv");
-console.assert(path.extname("archive.tar.gz") === ".gz");
-console.assert(path.extname(".env") === "");
+assert(path.extname("report.final.csv") === ".csv");
+assert(path.extname("archive.tar.gz") === ".gz");
+assert(path.extname(".env") === "");
 ```

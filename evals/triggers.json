@@ -1,0 +1,35 @@
+{
+  "code-review": {
+    "negative": [
+      "write a haiku about autumn leaves",
+      "plan my vacation itinerary in Japan",
+      "explain TCP handshakes",
+      "translate this sentence to French",
+      "what is the capital of Australia"
+    ],
+    "positive": [
+      "review this PR before merging, check for bugs and security issues",
+      "code review my branch diff since main for spec mismatches",
+      "review this commit for data loss risk and weak tests",
+      "is this diff safe to ship, review before merge",
+      "review the MR for architectural drift and repo standard violations"
+    ]
+  },
+  "code-writing": {
+    "negative": [
+      "write a haiku about autumn leaves",
+      "plan my vacation itinerary in Japan",
+      "explain TCP handshakes",
+      "translate this sentence to French",
+      "what is the capital of Australia"
+    ],
+    "positive": [
+      "what is the simplest way to implement this feature without overengineering",
+      "this code feels overengineered, cut the bloat and unnecessary dependencies",
+      "find the root cause of this flaky test instead of a random fix",
+      "refactor this module, it has premature abstraction and drive-by edits",
+      "is this yagni slop, can we build the minimal version",
+      "debugging this failure, find root cause, simplest minimal fix, no slop"
+    ]
+  }
+}
