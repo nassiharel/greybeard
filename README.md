@@ -10,7 +10,18 @@ Most coding-agent mistakes are judgment failures, not syntax failures: guessing 
 building abstractions before the second case exists, patching symptoms, accepting review comments
 blindly, touching unrelated code, and saying "done" without evidence.
 
-greybeard is one unified operating discipline for that:
+greybeard is one unified operating discipline for that. Twenty seconds of before/after —
+"get the hostname from this URL":
+
+```js
+// without: a new dependency and a regex that breaks on ports and auth
+const parse = require('url-parse'); // + package.json, lockfile, audit surface
+const host = url.match(/:\/\/([^\/]+)/)[1];
+
+// with greybeard: rung 4 of the ladder, native platform, verified
+const host = new URL(url).hostname; // invalid input throws -> return null
+```
+
 
 1. **Think from facts** - surface load-bearing assumptions, ask only questions that change the implementation, and push back when the request is unsafe or overbuilt.
 2. **Build the minimum** - reuse what exists, prefer stdlib and native platform features, avoid speculative dependencies and abstractions.
