@@ -14,7 +14,7 @@
  *  7. Gemini CLI and OpenCode adapters point at in-repo instruction/plugin files.
  *  8. Backtick repo-relative paths in any *.md exist on disk (dead-path check).
  * 10. Trigger-routing evals pass (evals/run-triggers.js).
- * 11. validate.js mutation tests pass (validate.test.js).
+ * 11. validate.js + behavioral-grader mutation tests pass.
  *  9. AGENTS.md carries the safety rules the code-writing skill has (no silent
  *     weaker portable digest).
  *
@@ -398,7 +398,7 @@ if (!process.env.GREYBEARD_SKIP_VALIDATE_TESTS) {
   try {
     require('child_process').execFileSync(
       process.execPath,
-      ['--test', path.join(root, '.github', 'scripts', 'validate.test.js')],
+      ['--test', path.join(root, '.github', 'scripts', 'validate.test.js'), path.join(root, 'evals', 'run-behavioral.test.js')],
       { stdio: 'pipe', encoding: 'utf8', env: { ...process.env, GREYBEARD_SKIP_VALIDATE_TESTS: '1' } }
     );
   } catch (e) {

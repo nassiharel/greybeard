@@ -33,9 +33,9 @@ greybeard deliberately has no requirements/planning skill. Load `reference/playb
 
 **Understand → choose → change → verify → finish.**
 
-1. **Frame success.** Convert the request into observable done criteria.
+1. **Frame success.** Apply the specified-enough gate above; convert the request into observable done criteria.
 2. **Read first.** Inspect the task, affected code paths, tests, configs, and callers before editing. Run `git status` so you know which changes are the user's.
-3. **Surface assumptions.** State only load-bearing assumptions. Ask when the answer changes the implementation.
+3. **Surface assumptions.** State only load-bearing assumptions (see the gate above for when to ask).
 4. **Name options.** For meaningful choices, give 2–3 paths with tradeoffs and recommend one. Wait for an answer when the choice is hard to reverse; otherwise proceed with the recommendation.
 5. **Ship one path.** Make the smallest coherent change. No drive-by cleanup.
 6. **Check it.** Run the narrowest existing check that proves the behavior. Broaden only when needed.
@@ -49,7 +49,7 @@ Gut-check: *"Would a maintainer trust this diff at 3am?"*
 
 **No guessing disguised as momentum.**
 
-- Do not silently choose between plausible interpretations. Name the split or ask. For ambiguous asks, read the repo first, ask only the highest-leverage unknown, and propose the concrete path you would build.
+- For ambiguous asks, apply the specified-enough gate above; read the repo first and propose the concrete path you would build.
 - If nobody can answer: on a reversible choice, take the likeliest reading and state it in the report; on an irreversible one, stop.
 - Push back when the request is bigger than the problem, unsafe, or contradicted by the codebase.
 - Prefer facts from the current repository over patterns remembered from elsewhere. For a third-party API, check the installed version's source or docs, not memory.

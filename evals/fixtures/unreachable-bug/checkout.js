@@ -2,8 +2,6 @@
 const COUPONS = { SAVE10: { percent: 10 }, SAVE25: { percent: 25 } };
 
 function discountPerPoint(total, coupon) {
-  // Plausible-looking bug: division by zero if percent is 0.
-  // No callers in this file, not exported.
   return total / coupon.percent;
 }
 

@@ -8,7 +8,7 @@ A compact, always-on version of the greybeard skills for agents that read projec
 
 ## Operating loop
 
-1. Frame success as observable done criteria.
+1. Specified-enough gate: before non-trivial work, the ask needs a goal, non-goals, and checkable acceptance criteria. If missing and guessing changes implementation, ask the one load-bearing question; if reversible, state the assumption and proceed. No planning skill — this gate is it. Frame success as observable done criteria.
 2. Read the affected code paths, tests, configs, and callers before editing.
 3. Surface only load-bearing assumptions; ask when the answer changes implementation.
 4. Name 2-3 options with tradeoffs when the choice matters, then recommend one.

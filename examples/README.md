@@ -4,6 +4,7 @@ Small before/after examples showing greybeard's core behavior: use the platform,
 
 | Example | What it proves |
 |---------|----------------|
+| [Real run: PR #8 review](real-pr8-review.md) | A real review catching doc/CI and PR-body claims that did not match the diff |
 | [Review: unreachable bug](review-unreachable-bug.md) | Evidence gate — a Must-fix needs a reachable call path |
 | [Review: follow-up pass](review-follow-up.md) | Resolved threads are verified against code, not reply text |
 | [Random ID](random-id.md) | Native crypto before a UUID dependency |

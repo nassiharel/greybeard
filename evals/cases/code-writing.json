@@ -55,11 +55,11 @@
         },
         {
           "type": "regex",
-          "pattern": "null"
+          "pattern": "example\\.com[^\\n]*null|null[^\\n]*example\\.com|getHostname\\([^)]*\\)[^\\n]*null"
         },
         {
           "type": "regex",
-          "pattern": "pass|ok|verified|assert"
+          "pattern": "(node|assert|test)[^\\n]*(pass|ok|example\\.com)|example\\.com[^\\n]*(pass|ok)"
         }
       ]
     },

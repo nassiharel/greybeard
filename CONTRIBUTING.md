@@ -83,7 +83,10 @@ listed in `release-please-config.json` from `.release-please-manifest.json`).
 The release workflow runs release-please on every push to `main`: it opens (or updates)
 the release PR, and merging that PR tags the version and publishes the GitHub release.
 This requires "Allow GitHub Actions to create and approve pull requests" enabled in
-repo settings (Settings → Actions → General).
+repo settings (Settings → Actions → General). There is no
+`skip-github-pull-request` input in `.github/workflows/release.yml`; do not
+add one — the settings toggle (or a PAT) is the fix for the
+"GitHub Actions is not permitted to create or approve pull requests" error.
 If you change the canonical `description`, change it in every plugin or extension manifest together.
 
 ## Testing that a change actually changes behavior

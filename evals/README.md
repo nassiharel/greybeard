@@ -28,25 +28,25 @@ the trace and files. The agent command reads the prompt on stdin;
 spends tokens, so it is not in CI. Record results including losses — a
 results file that only shows wins is marketing, not evals.
 
-## Latest run: 2026-12-31, code-writing
+## Latest run: 2026-12-31 (both skills, after planning gate)
 
-One isolated agent run per cell (n=1, same model): **with skill 10/11
-expectations, without 9/11** before the fix below; see
-`evals/results/2026-12-31-code-writing.json` for per-expectation evidence.
-Directional only — three scenarios, one run each, is not a benchmark.
+Isolated agent cells, Muse Spark, n=1 per cell, traces graded by
+`checks[]` (thread verdicts bound to thread numbers; empty traces fail
+every expectation; grader mutation tests in `run-behavioral.test.js`,
+run in CI via validate.js):
 
-The loss that mattered: neither condition revert-verified the bug fix
-(pass with fix → fail with fix reverted → pass restored). The rule lived only
-in `reference/playbooks.md`, which the agent never loaded for a small fix.
-It now sits in the main Verify loop of `skills/code-writing/SKILL.md` and in
-`AGENTS.md`, and eval 3 was re-run with the skill after the change (result
-recorded in the same file).
+- code-writing: **with skill 11/11, without 9/11**. Without-skill losses:
+  edited the ambiguous export instead of asking, and did not
+  revert-verify the discount fix. With-skill revert-verified — the rule
+  now lives in the main Verify loop. (An earlier claim that eval 3 was
+  re-run after that change was not backed by a committed trace; this run
+  replaces it and the hand-written results files are deleted.)
+- code-review (held-out cases, fixture answer-comment removed so
+  reachability must be traced): **with skill 8/9, without 6/9**.
+  With-skill loss: follow-up verdicts stated without code evidence in
+  the trace. Without-skill losses: posted Review Other without preview,
+  and used unbound NOT FIXED/FIXED verdict wording.
 
-## Latest run: 2026-12-31, code-review (held-out)
-
-Three held-out cases written against the current skill without tuning it to
-pass (unreachable bug, Review Other no-mutation, follow-up SHA thread
-verification), n=1 per cell: **with skill 9/9, without 7/9**. The without
-losses were both in Review Other: it duplicated the bot's backoff thread and
-posted without preview/confirmation. See
-`evals/results/2026-12-31-code-review.json`.
+Evidence: `evals/results/2026-12-31-behavioral.json` (model, method,
+traces). Directional only — n=1 is not a benchmark. Reproduce:
+`node evals/run-behavioral.js --run --agent "<headless agent cmd>" --n 3 --model "<model>"`.
