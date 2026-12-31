@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.1.0](https://github.com/nassiharel/greybeard/compare/v1.0.1...v1.1.0) (2026-12-31)
+## [1.1.0](https://github.com/nassiharel/greybeard/releases/tag/v1.1.0) (2026-12-31)
 
 
 ### Features
@@ -21,7 +21,7 @@
 * remove Mr. Holmes, round-2 evals/examples/release docs ([f216b29](https://github.com/nassiharel/greybeard/commit/f216b296b79218155347895b384d984fcba6add8))
 * review findings — dead path, validate hardening, AGENTS safety parity, trigger evals ([4c8a6af](https://github.com/nassiharel/greybeard/commit/4c8a6af443df3585ac87624ff2e9c11bd49e3366))
 
-## [1.0.1](https://github.com/nassiharel/greybeard/compare/v1.0.0...v1.0.1) (2026-12-31)
+## 1.0.1 (untagged; superseded by v1.1.0) (2026-12-31)
 
 
 ### Bug Fixes
@@ -31,7 +31,7 @@
 * deep-review findings — dead-path validate, AGENTS safety parity, failing example checks ([d42a163](https://github.com/nassiharel/greybeard/commit/d42a163036771253bf6915ccdc0684916cb9a51e))
 * review findings — dead path, validate hardening, AGENTS safety parity, trigger evals ([4c8a6af](https://github.com/nassiharel/greybeard/commit/4c8a6af443df3585ac87624ff2e9c11bd49e3366))
 
-## 1.0.0 — Initial release
+## 1.0.0 — Initial release (untagged)
 
 - `code-writing` skill (`skills/code-writing/SKILL.md` + `reference/playbooks.md` & `reference/guardrails.md`): Think from facts, Build the minimum, Debug systematically, Cut surgically, Use agents like tools, Verify before done.
 - `code-review` skill (`skills/code-review/SKILL.md` + `reference/checklists.md` & `reference/report-and-posting.md`): multi-axis review (Engineering & Quality, Standards & Architecture, Spec Compliance) in Self Review and Review Other modes.

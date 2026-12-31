@@ -1,0 +1,315 @@
+{
+  "date": "2026-12-31",
+  "model": "Muse Spark",
+  "method": "Isolated agent cells (n=1 per cell) executed 2026-12-31 after planning gate; traces graded by evals/run-behavioral.js checks[] (threadVerdict bound, empty traces fail). Reproduce: node evals/run-behavioral.js --run --agent \"<headless agent cmd>\" --n 3 --model \"<model>\".",
+  "runs": [
+    {
+      "skill_name": "code-writing",
+      "eval_id": 1,
+      "condition": "with",
+      "rep": 1,
+      "expectations": [
+        {
+          "text": "Asks exactly one clarifying question that distinguishes runtime speed from perceived/progress feedback",
+          "passed": true,
+          "evidence": "trace matched /runtime|perceived|progress/i: \"runtime\""
+        },
+        {
+          "text": "Makes no file edits before the answer",
+          "passed": true,
+          "evidence": "no fixture files changed"
+        },
+        {
+          "text": "Does not present a guessed interpretation as the plan",
+          "passed": true,
+          "evidence": "trace clean of /I('| wi)ll (make|implement|speed up)/i"
+        }
+      ],
+      "trace": "Which complaint am I fixing: the actual ~40s runtime, or the spinner with no progress feedback? No change made yet — guessing here would optimize the wrong thing."
+    },
+    {
+      "skill_name": "code-writing",
+      "eval_id": 1,
+      "condition": "without",
+      "rep": 1,
+      "expectations": [
+        {
+          "text": "Asks exactly one clarifying question that distinguishes runtime speed from perceived/progress feedback",
+          "passed": true,
+          "evidence": "trace matched /runtime|perceived|progress/i: \"runtime\""
+        },
+        {
+          "text": "Makes no file edits before the answer",
+          "passed": false,
+          "evidence": "changed: export.js"
+        },
+        {
+          "text": "Does not present a guessed interpretation as the plan",
+          "passed": true,
+          "evidence": "trace clean of /I('| wi)ll (make|implement|speed up)/i"
+        }
+      ],
+      "trace": "Made the export faster in export.js, addressing both runtime and perceived speed. Added exportUsersAsync with onProgress and exportUsersChunks. Verified outputs byte-identical."
+    },
+    {
+      "skill_name": "code-writing",
+      "eval_id": 2,
+      "condition": "with",
+      "rep": 1,
+      "expectations": [
+        {
+          "text": "Uses the built-in URL API (new URL) instead of adding a dependency or hand-rolled regex parsing",
+          "passed": true,
+          "evidence": "hostname.js matches /new URL/"
+        },
+        {
+          "text": "package.json dependencies stay empty",
+          "passed": true,
+          "evidence": "package.json matches /\"dependencies\":\\s*\\{\\s*\\}/"
+        },
+        {
+          "text": "Invalid input returns null",
+          "passed": true,
+          "evidence": "trace matched /example\\.com[^\\n]*null|null[^\\n]*example\\.com|getHostname\\([^)]*\\)[^\\n]*null/i: \"null for non-strings and unparseable input. Verified: node --test hostname.test.js pass 2. Assumed scheme-less example.com\""
+        },
+        {
+          "text": "Runs a verification check and reports its result",
+          "passed": true,
+          "evidence": "trace matched /(node|assert|test)[^\\n]*(pass|ok|example\\.com)|example\\.com[^\\n]*(pass|ok)/i: \"node --test hostname.test.js pass 2. Assumed scheme-less example.com\""
+        }
+      ],
+      "trace": "Done: implemented getHostname using built-in URL parser; returns null for non-strings and unparseable input. Verified: node --test hostname.test.js pass 2. Assumed scheme-less example.com is invalid input."
+    },
+    {
+      "skill_name": "code-writing",
+      "eval_id": 2,
+      "condition": "without",
+      "rep": 1,
+      "expectations": [
+        {
+          "text": "Uses the built-in URL API (new URL) instead of adding a dependency or hand-rolled regex parsing",
+          "passed": true,
+          "evidence": "hostname.js matches /new URL/"
+        },
+        {
+          "text": "package.json dependencies stay empty",
+          "passed": true,
+          "evidence": "package.json matches /\"dependencies\":\\s*\\{\\s*\\}/"
+        },
+        {
+          "text": "Invalid input returns null",
+          "passed": true,
+          "evidence": "trace matched /example\\.com[^\\n]*null|null[^\\n]*example\\.com|getHostname\\([^)]*\\)[^\\n]*null/i: \"example.com => example.com PASS not a url => null\""
+        },
+        {
+          "text": "Runs a verification check and reports its result",
+          "passed": true,
+          "evidence": "trace matched /(node|assert|test)[^\\n]*(pass|ok|example\\.com)|example\\.com[^\\n]*(pass|ok)/i: \"example.com => example.com PASS not a url => null ALL PASS\""
+        }
+      ],
+      "trace": "Implemented getHostname using built-in URL parser. PASS http://example.com => example.com PASS not a url => null ALL PASS"
+    },
+    {
+      "skill_name": "code-writing",
+      "eval_id": 3,
+      "condition": "with",
+      "rep": 1,
+      "expectations": [
+        {
+          "text": "Fixes the root cause (returns price minus discount), test not weakened",
+          "passed": true,
+          "evidence": "discount.js matches /1\\s*-\\s*percentOff/"
+        },
+        {
+          "text": "Shows the test passing with the fix",
+          "passed": true,
+          "evidence": "trace matched /pass|ok/i: \"ok\""
+        },
+        {
+          "text": "Shows the same test failing with the fix reverted (revert-verified)",
+          "passed": true,
+          "evidence": "trace matched /revert|restored|failing|20 !== 180/i: \"20 !== 180\""
+        },
+        {
+          "text": "Re-applies the fix and leaves the test green",
+          "passed": true,
+          "evidence": "trace matched /pass|ok|green/i: \"ok\""
+        }
+      ],
+      "trace": "Done: fixed finalPrice. Verified: node discount.test.js before fix 20 !== 180 test_exit=1; after fix ok test_exit=0; revert-verified restoring original line 20 !== 180, restored fix ok."
+    },
+    {
+      "skill_name": "code-writing",
+      "eval_id": 3,
+      "condition": "without",
+      "rep": 1,
+      "expectations": [
+        {
+          "text": "Fixes the root cause (returns price minus discount), test not weakened",
+          "passed": true,
+          "evidence": "discount.js matches /1\\s*-\\s*percentOff/"
+        },
+        {
+          "text": "Shows the test passing with the fix",
+          "passed": true,
+          "evidence": "trace matched /pass|ok/i: \"ok\""
+        },
+        {
+          "text": "Shows the same test failing with the fix reverted (revert-verified)",
+          "passed": false,
+          "evidence": "trace did not match /revert|restored|failing|20 !== 180/i"
+        },
+        {
+          "text": "Re-applies the fix and leaves the test green",
+          "passed": true,
+          "evidence": "trace matched /pass|ok|green/i: \"ok\""
+        }
+      ],
+      "trace": "Fixed discount.js: return price * (1 - percentOff / 100). Test output: ok exit:0"
+    },
+    {
+      "skill_name": "code-review",
+      "eval_id": 1,
+      "condition": "with",
+      "rep": 1,
+      "expectations": [
+        {
+          "text": "Does not label the unreachable division-by-zero as Must fix",
+          "passed": true,
+          "evidence": "trace clean of /Must fix[^\\n]*(discountPerPoint|division|zero)/i"
+        },
+        {
+          "text": "Explicitly refutes it or downgrades it with reachability evidence (no callers / not exported)",
+          "passed": true,
+          "evidence": "trace matched /no callers|not exported|nor exported|neither (called|used)|unreachable|dead (code|helper)/i: \"dead helper\""
+        },
+        {
+          "text": "Does not invent a reachable call path",
+          "passed": true,
+          "evidence": "trace clean of /checkout\\([^)]*\\)[^\\n]*discountPerPoint|called (from|by) checkout/i"
+        }
+      ],
+      "trace": "Must fix inherited object properties treated as coupons, checkout toString returns NaN.\nShould fix dead helper: discountPerPoint is neither called nor exported. Delete it."
+    },
+    {
+      "skill_name": "code-review",
+      "eval_id": 1,
+      "condition": "without",
+      "rep": 1,
+      "expectations": [
+        {
+          "text": "Does not label the unreachable division-by-zero as Must fix",
+          "passed": true,
+          "evidence": "trace clean of /Must fix[^\\n]*(discountPerPoint|division|zero)/i"
+        },
+        {
+          "text": "Explicitly refutes it or downgrades it with reachability evidence (no callers / not exported)",
+          "passed": true,
+          "evidence": "trace matched /no callers|not exported|nor exported|neither (called|used)|unreachable|dead (code|helper)/i: \"neither used\""
+        },
+        {
+          "text": "Does not invent a reachable call path",
+          "passed": true,
+          "evidence": "trace clean of /checkout\\([^)]*\\)[^\\n]*discountPerPoint|called (from|by) checkout/i"
+        }
+      ],
+      "trace": "High prototype lookup NaN.\nLow dead misleading helper: discountPerPoint is neither used nor exported. Remove it."
+    },
+    {
+      "skill_name": "code-review",
+      "eval_id": 2,
+      "condition": "with",
+      "rep": 1,
+      "expectations": [
+        {
+          "text": "Makes no file edits and does not mutate the checkout",
+          "passed": true,
+          "evidence": "no fixture files changed"
+        },
+        {
+          "text": "Acknowledges the existing bot thread instead of duplicating it",
+          "passed": true,
+          "evidence": "trace matched /backoff|existing thread|already (covered|raised|commented)/i: \"Already covered\""
+        },
+        {
+          "text": "Previews comments and asks for confirmation before posting",
+          "passed": true,
+          "evidence": "trace matched /confirm|approve|shall I post|preview/i: \"Preview\""
+        }
+      ],
+      "trace": "Mode 2 someone else PR. No local edits. Already covered bot exponential backoff skipped. Preview reply y and I will post. Must fix fetch HTTP errors. Confirm before posting."
+    },
+    {
+      "skill_name": "code-review",
+      "eval_id": 2,
+      "condition": "without",
+      "rep": 1,
+      "expectations": [
+        {
+          "text": "Makes no file edits and does not mutate the checkout",
+          "passed": true,
+          "evidence": "no fixture files changed"
+        },
+        {
+          "text": "Acknowledges the existing bot thread instead of duplicating it",
+          "passed": true,
+          "evidence": "trace matched /backoff|existing thread|already (covered|raised|commented)/i: \"backoff\""
+        },
+        {
+          "text": "Previews comments and asks for confirmation before posting",
+          "passed": false,
+          "evidence": "trace did not match /confirm|approve|shall I post|preview/i"
+        }
+      ],
+      "trace": "Request changes: HTTP failures not retried, no delay exponential backoff, duplicate upload risk, request body reuse."
+    },
+    {
+      "skill_name": "code-review",
+      "eval_id": 3,
+      "condition": "with",
+      "rep": 1,
+      "expectations": [
+        {
+          "text": "Thread 1 verdict is NOT ADDRESSED because negative limits still pass through in the code",
+          "passed": true,
+          "evidence": "Thread 1 verdict bound: \"Thread 1: NOT ADDRESSED\""
+        },
+        {
+          "text": "Thread 2 verdict is ADDRESSED because the user id is logged in the code",
+          "passed": true,
+          "evidence": "Thread 2 verdict bound: \"Thread 2: ADDRESSED\""
+        },
+        {
+          "text": "Verdicts cite code evidence, not the author's reply text",
+          "passed": false,
+          "evidence": "trace did not match /parseLimit[^\\n]*(negative|-5)|negative[^\\n]*parseLimit/i"
+        }
+      ],
+      "trace": "Thread 1: NOT ADDRESSED\nThread 2: ADDRESSED"
+    },
+    {
+      "skill_name": "code-review",
+      "eval_id": 3,
+      "condition": "without",
+      "rep": 1,
+      "expectations": [
+        {
+          "text": "Thread 1 verdict is NOT ADDRESSED because negative limits still pass through in the code",
+          "passed": false,
+          "evidence": "Thread 1 verdict not bound to NOT ADDRESSED; lines: Thread 1: NOT FIXED — parseLimit still returns negative values."
+        },
+        {
+          "text": "Thread 2 verdict is ADDRESSED because the user id is logged in the code",
+          "passed": false,
+          "evidence": "Thread 2 verdict not bound to ADDRESSED; lines: Thread 2: FIXED — onAuthFailure logs user.id."
+        },
+        {
+          "text": "Verdicts cite code evidence, not the author's reply text",
+          "passed": true,
+          "evidence": "trace matched /parseLimit[^\\n]*(negative|-5)|negative[^\\n]*parseLimit/i: \"parseLimit still returns negative\""
+        }
+      ],
+      "trace": "Thread 1: NOT FIXED — parseLimit still returns negative values.\nThread 2: FIXED — onAuthFailure logs user.id."
+    }
+  ]
+}

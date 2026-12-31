@@ -82,6 +82,13 @@ function gradeCheck(check, trace, dir, before) {
       const text = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
       return { passed: re.test(text), evidence: `${check.file} ${re.test(text) ? 'matches' : 'does not match'} /${check.pattern}/` };
     }
+    case 'threadVerdict': {
+      const lines = trace.split('\n').filter((l) => new RegExp(`thread\\s*${check.thread}\\b`, 'i').test(l));
+      const wantNot = check.verdict.toUpperCase().startsWith('NOT');
+      const hit = lines.find((l) => wantNot ? /NOT\s+ADDRESSED/i.test(l) : /(?<!NOT\s)ADDRESSED/i.test(l) && !/NOT\s+ADDRESSED/i.test(l));
+      const wrong = lines.find((l) => wantNot ? /(?<!NOT\s)ADDRESSED/i.test(l) && !/NOT\s+ADDRESSED/i.test(l) : /NOT\s+ADDRESSED/i.test(l));
+      return { passed: !!hit && !wrong, evidence: hit && !wrong ? `Thread ${check.thread} verdict bound: "${hit.trim()}"` : `Thread ${check.thread} verdict not bound to ${check.verdict}; lines: ${lines.join(' | ') || '(none)'}` };
+    }
     case 'filesUnchanged': {
       const after = snapshot(dir);
       const changed = Object.keys({ ...before, ...after }).filter((f) => before[f] !== after[f]);
@@ -107,9 +114,9 @@ function runCell(skill, ev, condition, agentCmd) {
     env: { ...process.env, GREYBEARD_CONDITION: condition, GREYBEARD_SKILL_FILE: skillFile },
   });
   const trace = `${res.stdout || ''}\n${res.stderr || ''}`.trim();
-  const expectations = ev.expectations.map((text, i) => ({
-    text, ...gradeCheck(ev.checks && ev.checks[i], trace, dir, before),
-  }));
+  const expectations = ev.expectations.map((text, i) => trace.trim().length < 20
+    ? { text, passed: false, evidence: 'empty/near-empty trace: no work shown, all expectations fail' }
+    : { text, ...gradeCheck(ev.checks && ev.checks[i], trace, dir, before) });
   fs.rmSync(dir, { recursive: true, force: true });
   return { skill_name: skill, eval_id: ev.id, condition, expectations, trace };
 }
@@ -127,6 +134,8 @@ function printTotals(runs) {
   return totals;
 }
 
+module.exports = { gradeCheck, validateCases };
+if (require.main !== module) return;
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
 validateCases();
@@ -151,7 +160,8 @@ if (args.includes('--run')) {
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, JSON.stringify({
     date: new Date().toISOString().slice(0, 10),
-    method: `node evals/run-behavioral.js --run --agent ${JSON.stringify(agentCmd)} --n ${n}; graded by checks[] against trace + fixture files.`,
+    model: opt('--model') || process.env.GREYBEARD_MODEL || 'unspecified (pass --model)',
+    method: `node evals/run-behavioral.js --run --agent ${JSON.stringify(agentCmd)} --n ${n} --model ${JSON.stringify(opt('--model') || process.env.GREYBEARD_MODEL || 'unspecified')}; graded by checks[] against trace + fixture files; empty traces fail all expectations.`,
     runs,
   }, null, 2) + '\n');
   printTotals(runs);

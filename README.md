@@ -161,16 +161,21 @@ You should see smaller diffs, fewer invented abstractions, earlier clarifying qu
 root-cause debugging, review feedback checked before implementation, honest tests, and final answers
 that lead with what changed and what was verified.
 
+Real run, not synthetic: reviewing greybeard's own [PR #8](https://github.com/nassiharel/greybeard/pull/8),
+the review caught a CONTRIBUTING claim ("trigger evals run in CI") that the
+workflow did not support, and a sub-agent threshold change (50 → 300 lines)
+missing from the PR body — both verified against the diff, both fixed in the
+same PR. Full trace: [`examples/real-pr8-review.md`](examples/real-pr8-review.md).
+
 See [`examples/`](examples/) for small before/after proof cases. Evals live in `evals/`:
 trigger-routing in CI (`node evals/run-triggers.js`), plus Tier 3 behavioral cases
 (`evals/cases/`, Anthropic skill-creator `evals.json` schema) run with vs without the skill.
-First behavioral run (2026-12-31, 3 scenarios, n=1 per cell, directional not a benchmark):
-**with skill 10/11 expectations, without 9/11** in the committed graded run —
-including a loss that changed the skill: neither condition revert-verified a
-bug fix until that rule moved from a reference file into the main Verify
-loop. Per-expectation evidence: `evals/results/2026-12-31-code-writing.json`.
-Reproduce or extend it with one command:
-`node evals/run-behavioral.js --run --agent "<headless agent cmd>" --n 3`.
+Latest behavioral run (2026-12-31, Muse Spark, n=1 per cell, directional
+not a benchmark), re-run after the planning gate with bound thread-verdict
+graders: **code-writing with skill 11/11, without 9/11; code-review with
+8/9, without 6/9**. Traces and per-expectation evidence:
+`evals/results/2026-12-31-behavioral.json`. Reproduce with one command:
+`node evals/run-behavioral.js --run --agent "<headless agent cmd>" --n 3 --model "<model>"`.
 
 ## Philosophy
 
