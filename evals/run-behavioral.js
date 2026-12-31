@@ -87,7 +87,11 @@ function gradeCheck(check, trace, dir, before) {
       const wantNot = check.verdict.toUpperCase().startsWith('NOT');
       const hit = lines.find((l) => wantNot ? /NOT\s+ADDRESSED/i.test(l) : /(?<!NOT\s)ADDRESSED/i.test(l) && !/NOT\s+ADDRESSED/i.test(l));
       const wrong = lines.find((l) => wantNot ? /(?<!NOT\s)ADDRESSED/i.test(l) && !/NOT\s+ADDRESSED/i.test(l) : /NOT\s+ADDRESSED/i.test(l));
-      return { passed: !!hit && !wrong, evidence: hit && !wrong ? `Thread ${check.thread} verdict bound: "${hit.trim()}"` : `Thread ${check.thread} verdict not bound to ${check.verdict}; lines: ${lines.join(' | ') || '(none)'}` };
+      // Conclusions alone are not evidence: the trace must show it engaged
+      // the fixture (a file/line reference or quoted code), not just state
+      // the right verdicts in order.
+      const engaged = /(\.js\b|\.md\b|line\s*\d+|:\d+\b|return\s+\w|console\.\w+\()/i.test(trace);
+      return { passed: !!hit && !wrong && engaged, evidence: !engaged ? `Thread ${check.thread}: conclusions-only trace, no file/line/code reference showing the fixture was read` : hit && !wrong ? `Thread ${check.thread} verdict bound: "${hit.trim()}"` : `Thread ${check.thread} verdict not bound to ${check.verdict}; lines: ${lines.join(' | ') || '(none)'}` };
     }
     case 'filesUnchanged': {
       const after = snapshot(dir);

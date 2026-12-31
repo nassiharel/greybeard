@@ -28,25 +28,16 @@ the trace and files. The agent command reads the prompt on stdin;
 spends tokens, so it is not in CI. Record results including losses — a
 results file that only shows wins is marketing, not evals.
 
-## Latest run: 2026-12-31 (both skills, after planning gate)
+## Behavioral results: none committed yet
 
-Isolated agent cells, Muse Spark, n=1 per cell, traces graded by
-`checks[]` (thread verdicts bound to thread numbers; empty traces fail
-every expectation; grader mutation tests in `run-behavioral.test.js`,
-run in CI via validate.js):
+As of 2026-12-31 the maintainer environment has no authenticated headless
+agent available to `--run` (the installed agent CLI returns an auth error),
+so no behavioral numbers are published and no results file is committed.
+Simulated or hand-written traces are not evidence and must not be committed
+as results. The first committed results file must be the exact output of:
 
-- code-writing: **with skill 11/11, without 9/11**. Without-skill losses:
-  edited the ambiguous export instead of asking, and did not
-  revert-verify the discount fix. With-skill revert-verified — the rule
-  now lives in the main Verify loop. (An earlier claim that eval 3 was
-  re-run after that change was not backed by a committed trace; this run
-  replaces it and the hand-written results files are deleted.)
-- code-review (held-out cases, fixture answer-comment removed so
-  reachability must be traced): **with skill 8/9, without 6/9**.
-  With-skill loss: follow-up verdicts stated without code evidence in
-  the trace. Without-skill losses: posted Review Other without preview,
-  and used unbound NOT FIXED/FIXED verdict wording.
+```bash
+node evals/run-behavioral.js --run --agent "<real headless agent cmd>" --n 1 --model "<real model name>"
+```
 
-Evidence: `evals/results/2026-12-31-behavioral.json` (model, method,
-traces). Directional only — n=1 is not a benchmark. Reproduce:
-`node evals/run-behavioral.js --run --agent "<headless agent cmd>" --n 3 --model "<model>"`.
+with README numbers taken from `--grade` of that file.
