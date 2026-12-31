@@ -1,35 +1,35 @@
 {
   "code-review": {
     "negative": [
+      "review my essay for grammar and flow",
+      "plan the review meeting for tomorrow",
       "write a haiku about autumn leaves",
-      "plan my vacation itinerary in Japan",
-      "explain TCP handshakes",
-      "translate this sentence to French",
-      "what is the capital of Australia"
+      "explain TCP handshakes to a beginner",
+      "review my vacation itinerary in Japan"
     ],
     "positive": [
-      "review this PR before merging, check for bugs and security issues",
-      "code review my branch diff since main for spec mismatches",
-      "review this commit for data loss risk and weak tests",
-      "is this diff safe to ship, review before merge",
-      "review the MR for architectural drift and repo standard violations"
+      "review my PR before I merge it",
+      "can you code review this branch diff for bugs",
+      "is this diff safe to ship, check security and data loss",
+      "review this commit, does it match the spec",
+      "look over this MR for architectural drift and weak tests"
     ]
   },
   "code-writing": {
     "negative": [
-      "write a haiku about autumn leaves",
-      "plan my vacation itinerary in Japan",
-      "explain TCP handshakes",
-      "translate this sentence to French",
-      "what is the capital of Australia"
+      "plan my sprint for next week",
+      "review my essay for grammar and flow",
+      "simplest recipe for tomato soup",
+      "minimalist apartment design ideas",
+      "plan my vacation itinerary in Japan"
     ],
     "positive": [
-      "this request is ambiguous, do not claim done without evidence",
-      "this change is bloat, premature abstraction and unnecessary dependencies",
-      "stop the drive-by edits drifting into unrelated code",
-      "that was a random fix, find the root cause instead",
-      "you claimed done without evidence, that is unverified",
-      "simplest minimal version please, no yagni slop or overengineering"
+      "make this faster, simplest fix, without adding another dependency",
+      "why is this test flaky, stop guessing random fixes without evidence",
+      "this diff touches unrelated files, cut it down to the minimal change",
+      "you said done, where is the evidence it actually works",
+      "this feels overengineered and full of slop, simplest minimal version please",
+      "the request is ambiguous, ask me before you build the wrong thing"
     ]
   }
 }

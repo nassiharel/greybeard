@@ -2,9 +2,11 @@
 /**
  * Minimal trigger-routing evals: lexical TF-IDF rank of each prompt against
  * the two skill descriptions. Positive prompts must rank their skill first
- * with symptom density (score >= 3, roughly three description tokens), so a
+ * with symptom density (score >= 2, roughly two description tokens — real
+ * user phrasing like "review my PR" carries two, not a symptom list), so a
  * broad workflow description that merely mentions a symptom cannot pass;
- * negative prompts must rank neither skill above the similarity floor.
+ * negative prompts (including ones sharing vocabulary, e.g. "review my essay")
+must stay below the same density threshold: one shared word is not routing.
  * Deterministic, zero dependencies. Catches description drift, not behavior.
  */
 const fs = require('fs');
@@ -39,14 +41,14 @@ for (const [skill, { positive, negative }] of Object.entries(cases)) {
     const ranked = Object.keys(descriptions)
       .map((name) => [name, score(prompt, descriptions[name])])
       .sort((a, b) => b[1] - a[1]);
-    if (ranked[0][0] !== skill || ranked[0][1] < 3) {
+    if (ranked[0][0] !== skill || ranked[0][1] < 2) {
       failures++;
       console.error(`FAIL positive [${skill}] "${prompt}" ranked ${JSON.stringify(ranked)}`);
     }
   }
   for (const prompt of negative) {
     const best = Math.max(...Object.values(descriptions).map((d) => score(prompt, d)));
-    if (best > 0) {
+    if (best >= 2) {
       failures++;
       console.error(`FAIL negative [${skill}] "${prompt}" scored ${best.toFixed(2)}`);
     }
