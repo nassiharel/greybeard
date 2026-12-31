@@ -1,6 +1,7 @@
 ---
 name: code-review
-description: "Multi-axis code review: Engineering & Quality (bugs, security/data-loss, scale/perf, tests, lean/YAGNI), Standards & Architecture (AGENTS.md, design* docs, repo rules, Fowler smell baseline), and Spec Compliance. Modes: 1 Self Review (write code-review.md, then ask to fix), 2 Review Other (inline MR/PR comments, plus follow-up thread audit if you already commented). Use before merging or when asked to review a branch, commit, diff, MR/PR, 'review since X', or 'ponytail review'."
+description: Use when reviewing a branch, commit, diff, MR, PR, or before merging, or when asked for a code review or 'review since X', especially when changes risk bugs, security/data-loss issues, scale/perf regressions, weak tests, repo-standard violations, architectural drift, or spec mismatches.
+license: MIT
 ---
 
 # Code Review
@@ -93,7 +94,7 @@ Skip (`"No spec available"`) if none. Otherwise **quote the spec line** for ever
 - **Adversarial verification & reachability:** Before keeping any `[Must fix]` (or high-impact `[Should fix]`), list its premises and try to **refute** each against actual files, callers, guards, middleware, fixtures, and base classes. Confirm every `file:line` and quote at the reviewed SHA and verify the proposed fix works here. Cite a **reachable call path** for `[Must fix]` correctness/security claims; downgrade unproven assumptions to **Questions for the author**.
 - **Open questions vs. findings:** Separate *severity* from *confidence*. Put unverifiable assumptions or product ambiguities in **Questions for the author** (never `[Must fix]`); label genuine product choices with two valid behaviors `DECISION:` with options instead of picking one.
 - **Pre-existing vs. regression:** Label base defects as `pre-existing`.
-- **Shortcuts & claims:** A `shortcut:` / `ponytail:` comment naming its limit isn't a finding unless load crosses it. Verify author/MR claims against code; author rationales (*"kept it simple"*, *"per YAGNI"*) never downgrade severity. If a real bug contradicts intentional MR behavior — or a spec/plan explicitly mandates a defect — still report it (acknowledge intent or label `plan-mandated`).
+- **Shortcuts & claims:** A `shortcut:` comment naming its limit isn't a finding unless load crosses it. Verify author/MR claims against code; author rationales (*"kept it simple"*, *"per YAGNI"*) never downgrade severity. If a real bug contradicts intentional MR behavior — or a spec/plan explicitly mandates a defect — still report it (acknowledge intent or label `plan-mandated`).
 - **Smallest fix & zero-blame tone:** Prefer deleting code; pick **one** clearest fix. Make the **code** the subject, never the person. No taste, stacked hedges, rhetorical questions, or AI filler. Hierarchy: technical facts > repo guides > engineering principles > consistency.
 
 ---

@@ -23,6 +23,7 @@
     "clean-code"
   ],
   "skills": [
-    "./skills/greybeard"
+    "./skills/code-writing",
+    "./skills/code-review"
   ]
 }

@@ -1,5 +1,5 @@
 <!--
-Thanks for improving greybeard. It is deliberately one sharp, focused skill.
+Thanks for improving greybeard. It is deliberately a small set of sharp, focused skills (`code-writing` and `code-review`).
 Fill in the checklist so a reviewer can judge the behavior change, not just the wording.
 See CONTRIBUTING.md for the house voice.
 -->

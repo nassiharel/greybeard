@@ -13,8 +13,8 @@ describe the behavior you actually observed. -->
 **The discipline you'd encode**
 <!-- The one-line maxim and how a senior engineer handles this. -->
 
-**Why it belongs in this small, sharp skill**
-<!-- greybeard is deliberately one focused skill. Why does this belong in its core, rather than
+**Why it belongs in these focused skills**
+<!-- greybeard is deliberately a small set of focused skills (`code-writing` and `code-review`). Why does this belong here, rather than
 being a project- or language-specific rule? -->
 
 **Triggers**

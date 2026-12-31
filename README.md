@@ -19,6 +19,17 @@ greybeard is one unified operating discipline for that:
 5. **Use agents like tools** - delegate only independent or review-worthy work, with complete task-specific context.
 6. **Verify before done** - run the narrowest check that proves the behavior, then report the result plainly.
 
+## Skills
+
+greybeard ships two focused skills under `skills/`:
+
+| Skill | Path | When it activates |
+|-------|------|-------------------|
+| **code-writing** | `skills/code-writing/SKILL.md` | Writing, refactoring, debugging, planning, or verifying code work |
+| **code-review** | `skills/code-review/SKILL.md` | Multi-axis code review (Engineering & Quality, Standards & Architecture, Spec Compliance) in Self Review or Review Other mode |
+
+Each skill keeps its core loop in `SKILL.md` and loads deeper checklists/playbooks from its `reference/` folder on demand.
+
 ## Install
 
 ### `npx skills`
@@ -27,7 +38,7 @@ greybeard is one unified operating discipline for that:
 npx skills add nassiharel/greybeard
 ```
 
-This installs the reusable skill from `skills/greybeard/SKILL.md`.
+This installs the reusable skills from `skills/code-writing/` and `skills/code-review/`.
 
 ### Claude Code plugin
 
@@ -89,7 +100,8 @@ curl --create-dirs -o .github/copilot-instructions.md \
 
 | File | Purpose |
 |------|---------|
-| `skills/greybeard/SKILL.md` | Canonical long-form skill |
+| `skills/code-writing/SKILL.md` | Canonical code-writing skill (with `reference/guardrails.md` and `reference/playbooks.md`) |
+| `skills/code-review/SKILL.md` | Multi-axis code-review skill (with `reference/checklists.md` and `reference/report-and-posting.md`) |
 | `AGENTS.md` | Compact portable rules for agents that read project instructions |
 | `.github/copilot-instructions.md` | Copilot adapter generated from `AGENTS.md` |
 | `.claude-plugin/plugin.json` | Claude Code plugin metadata |

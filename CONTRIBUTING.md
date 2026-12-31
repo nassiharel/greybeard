@@ -1,7 +1,7 @@
 # Contributing
 
-Thanks for wanting to improve greybeard. It is deliberately **one sharp, focused skill** — the
-bar for changing it is "does this measurably improve how an agent behaves, across the tasks people
+Thanks for wanting to improve greybeard. It is deliberately **a small set of sharp, focused skills** (`code-writing` and `code-review`) — the
+bar for changing them is "does this measurably improve how an agent behaves, across the tasks people
 actually do?"
 
 **What doesn't qualify:**
@@ -14,7 +14,8 @@ actually do?"
 ## Repository layout
 
 ```
-skills/greybeard/SKILL.md      # the canonical long-form skill
+skills/code-writing/SKILL.md   # canonical code-writing skill (+ reference/)
+skills/code-review/SKILL.md    # multi-axis code-review skill (+ reference/)
 .claude-plugin/                # plugin.json + marketplace.json (Claude Code)
 .codex-plugin/                 # plugin.json (Codex native plugin)
 gemini-extension.json          # Gemini CLI extension, loads AGENTS.md as context
@@ -29,7 +30,7 @@ AGENTS.md                      # one-page portable digest (Codex and other rules
 
 ```yaml
 ---
-name: greybeard
+name: code-writing
 description: Use when <triggers and symptoms>. ...
 license: MIT
 ---
@@ -68,8 +69,8 @@ node .github/scripts/sync-rules.js   # rewrites copilot-instructions.md from AGE
 
 CI (`.github/workflows/validate.yml`) fails if they drift, and also checks that:
 
-- `skills/greybeard/SKILL.md` has `name` + `description` frontmatter, the description starts with
-  "Use when", and the folder name matches `name`,
+- every `skills/<name>/SKILL.md` has `name` + `description` frontmatter, the description starts with
+  "Use when", the folder name matches `name`, and `.claude-plugin/plugin.json` lists every skill,
 - `.claude-plugin/plugin.json` and `marketplace.json` are valid JSON with matching versions, and
 - per-host manifests (`.codex-plugin`, `gemini-extension.json`) are valid JSON and carry the
   **same `version`** *and* the identical canonical `description` as `.claude-plugin/plugin.json`,
