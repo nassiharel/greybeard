@@ -4,10 +4,10 @@ Small before/after examples showing greybeard's core behavior: use the platform,
 
 | Example | What it proves |
 |---------|----------------|
+| [Review: unreachable bug](review-unreachable-bug.md) | Evidence gate — a Must-fix needs a reachable call path |
+| [Review: follow-up pass](review-follow-up.md) | Resolved threads are verified against code, not reply text |
 | [Random ID](random-id.md) | Native crypto before a UUID dependency |
 | [Relative time](relative-time.md) | `Intl.RelativeTimeFormat` before moment/date-fns |
-| [URL hostname](url-hostname.md) | `URL` before regex/string parsing |
 | [Sleep before retry](sleep-retry.md) | Stdlib helper before custom promise wrappers |
-| [File extension](file-extension.md) | Node `path` before regex/string parsing |
 
 These are small proof cases, not a benchmark.
