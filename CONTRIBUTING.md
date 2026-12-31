@@ -49,12 +49,12 @@ license: MIT
   checkable **gut-check**.
 - Use a numbered **ladder** for the simplicity decision; stop at the first rung that holds.
 - Include an **execution loop** section: frame success → read → assumptions → options → change → verify → report.
-- Include systematic debugging guidance: reproduce, read errors, trace data flow, compare working examples, test one hypothesis, and fix the root cause.
-- Include agentic workflow guidance: delegate only independent or review-worthy work, give focused context, and treat review findings as claims to verify.
+- Include systematic debugging guidance: reproduce, read errors, trace data flow, compare working examples, rank falsifiable hypotheses, and fix the root cause.
+- Include agentic workflow guidance: delegate only independent or review-worthy work, give focused context pointers, and treat review findings as claims to verify.
 - Include a **Red flags — STOP** list and a **rationalization table** (`Excuse | Reality`), built
-  from real failure modes you've observed.
+  from real failure modes you've observed (in `SKILL.md` or its `reference/` files).
 - Always keep the **safety floor** — the non-negotiables the skill must never simplify away.
-- Include **tone guidance** in Output discipline: concise and confident, why before what, surface risks early, rollback notes when relevant.
+- Include **output discipline**: lead with the outcome, drop filler, preserve exact symbols/commands/errors, and include rollback notes for hard-to-reverse changes.
 - Keep it scannable. Imperative and direct; avoid hedging ("you might consider…").
 
 ## Keeping the portable files in sync

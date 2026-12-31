@@ -1,6 +1,6 @@
 ---
 name: Suggestion
-about: Propose a change to the skill
+about: Propose a change to a greybeard skill
 title: ''
 labels: enhancement
 assignees: ''

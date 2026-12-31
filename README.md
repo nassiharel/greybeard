@@ -47,7 +47,7 @@ This installs the reusable skills from `skills/code-writing/` and `skills/code-r
 /plugin install greybeard@greybeard
 ```
 
-The plugin manifest points at the same `skills/` directory.
+The plugin manifest points at the same `skills/` directory (`skills/code-writing` and `skills/code-review`).
 
 ### Codex
 
@@ -104,7 +104,7 @@ curl --create-dirs -o .github/copilot-instructions.md \
 | `skills/code-review/SKILL.md` | Multi-axis code-review skill (with `reference/checklists.md` and `reference/report-and-posting.md`) |
 | `AGENTS.md` | Compact portable rules for agents that read project instructions |
 | `.github/copilot-instructions.md` | Copilot adapter generated from `AGENTS.md` |
-| `.claude-plugin/plugin.json` | Claude Code plugin metadata |
+| `.claude-plugin/plugin.json` & `marketplace.json` | Claude Code plugin & marketplace metadata |
 | `.codex-plugin/plugin.json` | Codex plugin metadata |
 | `gemini-extension.json` | Gemini CLI extension metadata |
 | `opencode.json` and `.opencode/plugins/greybeard.mjs` | OpenCode plugin adapter |
@@ -112,13 +112,14 @@ curl --create-dirs -o .github/copilot-instructions.md \
 ## How to know it is working
 
 You should see smaller diffs, fewer invented abstractions, earlier clarifying questions, more
-root-cause debugging, review feedback checked before implementation, and final answers that lead
-with what changed and what was verified.
+root-cause debugging, review feedback checked before implementation, honest tests, and final answers
+that lead with what changed and what was verified.
 
 See [`examples/`](examples/) for small before/after proof cases.
 
 ## Philosophy
 
+- **Safety floor first** - simplicity never removes validation, auth, data integrity, or explicit requirements.
 - **Truth over momentum** - name uncertainty instead of hiding it.
 - **Simplicity over cleverness** - the best code is still the code never written.
 - **Root cause over symptoms** - patch once where the bug begins.

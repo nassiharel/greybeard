@@ -94,7 +94,7 @@ Skip (`"No spec available"`) if none. Otherwise **quote the spec line** for ever
 - **Adversarial verification & reachability:** Before keeping any `[Must fix]` (or high-impact `[Should fix]`), list its premises and try to **refute** each against actual files, callers, guards, middleware, fixtures, and base classes. Confirm every `file:line` and quote at the reviewed SHA and verify the proposed fix works here. Cite a **reachable call path** for `[Must fix]` correctness/security claims; downgrade unproven assumptions to **Questions for the author**.
 - **Open questions vs. findings:** Separate *severity* from *confidence*. Put unverifiable assumptions or product ambiguities in **Questions for the author** (never `[Must fix]`); label genuine product choices with two valid behaviors `DECISION:` with options instead of picking one.
 - **Pre-existing vs. regression:** Label base defects as `pre-existing`.
-- **Shortcuts & claims:** A `shortcut:` comment naming its limit isn't a finding unless load crosses it. Verify author/MR claims against code; author rationales (*"kept it simple"*, *"per YAGNI"*) never downgrade severity. If a real bug contradicts intentional MR behavior — or a spec/plan explicitly mandates a defect — still report it (acknowledge intent or label `plan-mandated`).
+- **Shortcuts & claims:** A deliberate-ceiling or `shortcut:` comment naming its limit and upgrade trigger isn't a finding unless load crosses it. Verify author/MR claims against code; author rationales (*"kept it simple"*, *"per YAGNI"*) never downgrade severity. If a real bug contradicts intentional MR behavior — or a spec/plan explicitly mandates a defect — still report it (acknowledge intent or label `plan-mandated`).
 - **Smallest fix & zero-blame tone:** Prefer deleting code; pick **one** clearest fix. Make the **code** the subject, never the person. No taste, stacked hedges, rhetorical questions, or AI filler. Hierarchy: technical facts > repo guides > engineering principles > consistency.
 
 ---
@@ -106,7 +106,7 @@ Keep axes **separate**; number findings **globally** (`1.`, `2.`, ...). Group re
 - **`[Should fix]`** — Risky untested code, real slowness, duplication, mixed-job function, dead code, scope creep, architectural issue.
 - **`[Nice to have]`** — Small speed-ups, minor cleanup. · **`[Judgement call]`** — Fowler smells or optional design trade-offs.
 
-For Mode 1, use the template in `reference/report-and-posting.md` (if `read` is blocked on `~/.roo/skills/`, inspect via shell `cat`). **Partial-review rule:** never emit `Verdict: Ship.` / `Looks good. Ship.` if `Not checked:` lists unreviewed files, skipped axes, or unverified callers — emit `Verdict: Partial — <what was not reviewed>.`. If 0 findings (fully reviewed): write `**What this change does:**`, `Looks good. Ship.`, and one line on what was checked.
+For Mode 1, use the template in `reference/report-and-posting.md`. **Partial-review rule:** never emit `Verdict: Ship.` / `Looks good. Ship.` if `Not checked:` lists unreviewed files, skipped axes, or unverified callers — emit `Verdict: Partial — <what was not reviewed>.`. If 0 findings (fully reviewed): write `**What this change does:**`, `Looks good. Ship.`, and one line on what was checked.
 
 ---
 

@@ -264,11 +264,38 @@ if (fs.existsSync(opencodePath)) {
 
 const releaseConfigPath = path.join(root, 'release-please-config.json');
 const releaseConfig = readJson(releaseConfigPath, 'release-please-config.json');
-if (releaseConfig && fs.existsSync(geminiPath)) {
+const releaseManifest = readJson(path.join(root, '.release-please-manifest.json'), '.release-please-manifest.json');
+if (plugin && releaseManifest && releaseManifest['.'] !== plugin.version) {
+  fail(`.release-please-manifest.json version '${releaseManifest['.']}' != .claude-plugin version '${plugin.version}'`);
+}
+if (releaseConfig) {
   const extraFiles = releaseConfig.packages?.['.']?.['extra-files'] || [];
-  const tracksGemini = extraFiles.some((entry) => entry.path === 'gemini-extension.json' && entry.jsonpath === '$.version');
-  if (!tracksGemini) {
-    fail('release-please-config.json must track gemini-extension.json $.version');
+  const requiredTracked = [
+    ['.claude-plugin/plugin.json', '$.version'],
+    ['.claude-plugin/marketplace.json', '$.metadata.version'],
+    ['.claude-plugin/marketplace.json', '$.plugins[0].version'],
+    ['.codex-plugin/plugin.json', '$.version'],
+    ...(fs.existsSync(geminiPath) ? [['gemini-extension.json', '$.version']] : []),
+  ];
+  for (const [trackedPath, trackedJsonpath] of requiredTracked) {
+    const tracked = extraFiles.some((entry) => entry.path === trackedPath && entry.jsonpath === trackedJsonpath);
+    if (!tracked) {
+      fail(`release-please-config.json must track ${trackedPath} ${trackedJsonpath}`);
+    }
+  }
+}
+
+// 7: relative reference/ links in SKILL.md files exist on disk
+for (const folder of skillFolders) {
+  const skillFile = path.join(skillsDir, folder, 'SKILL.md');
+  if (!fs.existsSync(skillFile)) continue;
+  const text = fs.readFileSync(skillFile, 'utf8');
+  for (const match of text.matchAll(/`(reference\/[A-Za-z0-9._/-]+)`/g)) {
+    const rel = match[1];
+    const abs = path.join(skillsDir, folder, rel);
+    if (assertInsideRepo(abs, `skills/${folder}/SKILL.md reference '${rel}'`) && !fs.existsSync(abs)) {
+      fail(`skills/${folder}/SKILL.md references '${rel}', which does not exist`);
+    }
   }
 }
 

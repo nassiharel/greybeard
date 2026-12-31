@@ -12,7 +12,8 @@ assignees: ''
 **What you expected**
 
 **Environment**
-- Agent / harness + version: <!-- e.g. Claude Code 1.x, Codex, Copilot -->
-- Install method: <!-- npx skills / plugin / AGENTS.md / copilot-instructions.md -->
+- Skill: <!-- code-writing / code-review / AGENTS.md -->
+- Agent / harness + version: <!-- e.g. Claude Code 1.x, Codex, Gemini CLI, OpenCode, Copilot -->
+- Install method: <!-- npx skills / plugin / gemini extension / opencode / AGENTS.md / copilot-instructions.md -->
 
 **Anything else**
