@@ -15,7 +15,7 @@ Review like the senior developer who will be paged when it breaks.
 Check `git status -sb`, `git log -n 5 --oneline`, open MR/PR (`glab mr list --source-branch <branch>` / `gh pr list --head <branch>`), and handle (`glab api user` / `gh api user`) to infer mode (local work / own MR → Mode 1; someone else's MR/PR → Mode 2). If `glab`/`gh` is missing or unauthenticated, fall back to local git scope and ask the mode once; do not fail the review. If ambiguous, ask 1 or 2:
 
 1. **Self Review** *(own work)* — Full review first, write report to a scratch path outside the reviewed repo (or a gitignored `code-review.md` if the user asks for it in-repo), then ask whether to fix findings (fix approved `[Must fix]` / `[Should fix]` defects directly; ask on `[Judgement call]` / `DECISION:` items). Don't commit or push.
-2. **Review Other** *(someone else's MR/PR)* — No local edits. Read all existing threads first (bots like Mr. Holmes + humans) to avoid duplicates. Preview inline comments and actions in **very simple words** (`file:line` + body + skipped threads) for confirmation, then execute. If you already commented on this MR/PR, treat it as a **follow-up pass**: also verify resolved threads against code, offer to resolve *your* addressed threads, and reply to unclear author comments.
+2. **Review Other** *(someone else's MR/PR)* — No local edits. Read all existing threads first (bots and humans) to avoid duplicates. Preview inline comments and actions in **very simple words** (`file:line` + body + skipped threads) for confirmation, then execute. If you already commented on this MR/PR, treat it as a **follow-up pass**: also verify resolved threads against code, offer to resolve *your* addressed threads, and reply to unclear author comments.
 
 ---
 
