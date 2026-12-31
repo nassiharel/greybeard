@@ -30,6 +30,21 @@ const host = new URL(url).hostname; // invalid input throws -> return null
 5. **Use agents like tools** - delegate only independent or review-worthy work, with complete task-specific context.
 6. **Verify before done** - run the narrowest check that proves the behavior, then report the result plainly.
 
+## Positioning
+
+greybeard is not a lifecycle framework, not a TDD process, and not a planner.
+It is judgment discipline: two skills that govern how an agent decides, cuts,
+and proves — installable beside obra/superpowers or addyosmani/agent-skills
+for process, or alone. It deliberately borrows Karpathy's simplicity rules
+(think before coding, surgical changes, goal-driven verification) and
+Google's review standard (approve when code health improves; don't block on
+style). What is its own: the primitive ladder (existence → reuse → stdlib →
+native platform → installed dependency → one line → minimum custom code),
+"evidence expires on the next edit", never computing a test's expected value
+with the production helper, skill-diff review checks (sibling-rule and
+harness conflicts in prompt/skill changes), and code-review's Mode 2
+machinery for reviewing other people's MRs without mutating your checkout.
+
 ## Start with code-review
 
 The flagship is **code-review**: a multi-axis review (Engineering & Quality,
