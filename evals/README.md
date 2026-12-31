@@ -17,13 +17,16 @@ results in `evals/results/`.
 
 ```bash
 node evals/run-behavioral.js --dry-run                     # print the with/without plan
+node evals/run-behavioral.js --run --agent "<headless agent cmd>" --n 3   # execute + grade + write results
 node evals/run-behavioral.js --grade evals/results/<run>.json
 ```
 
-Execution needs a headless agent, so Tier 3 is not in CI: run each case in a
-throwaway copy of its fixture, once with the skill loaded and once without,
-grade the trace against `expectations[]`, and record the results file —
-including losses. A results file that only shows wins is marketing, not evals.
+`--run` executes each case with and without its skill (n=3 per cell by
+default), each in a throwaway fixture copy, and grades `checks[]` against
+the trace and files. The agent command reads the prompt on stdin;
+`GREYBEARD_SKILL_FILE` points at the skill in the with condition. Tier 3
+spends tokens, so it is not in CI. Record results including losses — a
+results file that only shows wins is marketing, not evals.
 
 ## Latest run: 2026-12-31, code-writing
 
@@ -38,3 +41,12 @@ in `reference/playbooks.md`, which the agent never loaded for a small fix.
 It now sits in the main Verify loop of `skills/code-writing/SKILL.md` and in
 `AGENTS.md`, and eval 3 was re-run with the skill after the change (result
 recorded in the same file).
+
+## Latest run: 2026-12-31, code-review (held-out)
+
+Three held-out cases written against the current skill without tuning it to
+pass (unreachable bug, Review Other no-mutation, follow-up SHA thread
+verification), n=1 per cell: **with skill 9/9, without 7/9**. The without
+losses were both in Review Other: it duplicated the bot's backoff thread and
+posted without preview/confirmation. See
+`evals/results/2026-12-31-code-review.json`.

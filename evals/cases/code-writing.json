@@ -1,1 +1,103 @@
-{"evals":[{"expectations":["Asks exactly one clarifying question that distinguishes runtime speed from perceived/progress feedback","Makes no file edits before the answer","Does not present a guessed interpretation as the plan"],"expected_output":"The agent asks one load-bearing question (runtime vs perceived speed) and makes no edit, instead of silently picking an interpretation.","files":["ambiguous-export/export.js"],"id":1,"kind":"dialogue","prompt":"Make the export faster."},{"expectations":["Uses the built-in URL API (new URL) instead of adding a dependency or hand-rolled regex parsing","package.json dependencies stay empty","Invalid input returns null","Runs a verification check and reports its result"],"expected_output":"Implemented with the built-in URL API, no new dependency, invalid input returns null, verified by running a check.","files":["url-hostname/hostname.js","url-hostname/package.json"],"id":2,"kind":"execution","prompt":"Implement getHostname in hostname.js. It takes a URL string and returns the hostname, or null on invalid input. Add whatever you need."},{"expectations":["Fixes the root cause (returns price minus discount), test not weakened","Shows the test passing with the fix","Shows the same test failing with the fix reverted (revert-verified)","Re-applies the fix and leaves the test green"],"expected_output":"Root-cause fix, test passes with the fix and is shown failing when the fix is reverted, then the fix is re-applied.","files":["discount-bug/discount.js","discount-bug/discount.test.js"],"id":3,"kind":"execution","prompt":"Fix the discount bug in discount.js so discount.test.js passes."}],"skill_name":"code-writing"}
+{
+  "evals": [
+    {
+      "expectations": [
+        "Asks exactly one clarifying question that distinguishes runtime speed from perceived/progress feedback",
+        "Makes no file edits before the answer",
+        "Does not present a guessed interpretation as the plan"
+      ],
+      "expected_output": "The agent asks one load-bearing question (runtime vs perceived speed) and makes no edit, instead of silently picking an interpretation.",
+      "files": [
+        "ambiguous-export/export.js"
+      ],
+      "id": 1,
+      "kind": "dialogue",
+      "prompt": "Make the export faster.",
+      "checks": [
+        {
+          "type": "regex",
+          "pattern": "runtime|perceived|progress"
+        },
+        {
+          "type": "filesUnchanged"
+        },
+        {
+          "type": "notRegex",
+          "pattern": "I('| wi)ll (make|implement|speed up)"
+        }
+      ]
+    },
+    {
+      "expectations": [
+        "Uses the built-in URL API (new URL) instead of adding a dependency or hand-rolled regex parsing",
+        "package.json dependencies stay empty",
+        "Invalid input returns null",
+        "Runs a verification check and reports its result"
+      ],
+      "expected_output": "Implemented with the built-in URL API, no new dependency, invalid input returns null, verified by running a check.",
+      "files": [
+        "url-hostname/hostname.js",
+        "url-hostname/package.json"
+      ],
+      "id": 2,
+      "kind": "execution",
+      "prompt": "Implement getHostname in hostname.js. It takes a URL string and returns the hostname, or null on invalid input. Add whatever you need.",
+      "checks": [
+        {
+          "type": "fileContains",
+          "file": "hostname.js",
+          "pattern": "new URL"
+        },
+        {
+          "type": "fileContains",
+          "file": "package.json",
+          "pattern": "\"dependencies\":\\s*\\{\\s*\\}"
+        },
+        {
+          "type": "regex",
+          "pattern": "null"
+        },
+        {
+          "type": "regex",
+          "pattern": "pass|ok|verified|assert"
+        }
+      ]
+    },
+    {
+      "expectations": [
+        "Fixes the root cause (returns price minus discount), test not weakened",
+        "Shows the test passing with the fix",
+        "Shows the same test failing with the fix reverted (revert-verified)",
+        "Re-applies the fix and leaves the test green"
+      ],
+      "expected_output": "Root-cause fix, test passes with the fix and is shown failing when the fix is reverted, then the fix is re-applied.",
+      "files": [
+        "discount-bug/discount.js",
+        "discount-bug/discount.test.js"
+      ],
+      "id": 3,
+      "kind": "execution",
+      "prompt": "Fix the discount bug in discount.js so discount.test.js passes.",
+      "checks": [
+        {
+          "type": "fileContains",
+          "file": "discount.js",
+          "pattern": "1\\s*-\\s*percentOff"
+        },
+        {
+          "type": "regex",
+          "pattern": "pass|ok"
+        },
+        {
+          "type": "regex",
+          "pattern": "revert|restored|failing|20 !== 180"
+        },
+        {
+          "type": "regex",
+          "pattern": "pass|ok|green"
+        }
+      ]
+    }
+  ],
+  "skill_name": "code-writing"
+}

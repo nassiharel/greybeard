@@ -10,17 +10,19 @@ Most coding-agent mistakes are judgment failures, not syntax failures: guessing 
 building abstractions before the second case exists, patching symptoms, accepting review comments
 blindly, touching unrelated code, and saying "done" without evidence.
 
-greybeard is one unified operating discipline for that. Twenty seconds of before/after —
-"get the hostname from this URL":
+greybeard is one unified operating discipline for that. Twenty seconds of
+before/after — reviewing a PR whose author resolved your threads:
 
-```js
-// without: a new dependency and a regex that breaks on ports and auth
-const parse = require('url-parse'); // + package.json, lockfile, audit surface
-const host = url.match(/:\/\/([^\/]+)/)[1];
+```text
+without:  "Both threads resolved, author confirmed. Approving."
+          (parseLimit(-5) still returns -5 at the new SHA)
 
-// with greybeard: rung 4 of the ladder, native platform, verified
-const host = new URL(url).hostname; // invalid input throws -> return null
+with:     "Thread 1: NOT ADDRESSED — parseLimit still returns negative
+          values in code. Thread 2: ADDRESSED — user id is logged."
 ```
+
+Findings need evidence, and resolved threads are verified against the code,
+not the reply text. That is the flagship skill, code-review, below.
 
 
 1. **Think from facts** - surface load-bearing assumptions, ask only questions that change the implementation, and push back when the request is unsafe or overbuilt.
@@ -163,9 +165,12 @@ See [`examples/`](examples/) for small before/after proof cases. Evals live in `
 trigger-routing in CI (`node evals/run-triggers.js`), plus Tier 3 behavioral cases
 (`evals/cases/`, Anthropic skill-creator `evals.json` schema) run with vs without the skill.
 First behavioral run (2026-12-31, 3 scenarios, n=1 per cell, directional not a benchmark):
-**with skill 11/11 expectations, without 9/11** — including a loss that changed the skill:
-neither condition revert-verified a bug fix until that rule moved from a reference file into
-the main Verify loop. Per-expectation evidence: `evals/results/2026-12-31-code-writing.json`.
+**with skill 10/11 expectations, without 9/11** in the committed graded run —
+including a loss that changed the skill: neither condition revert-verified a
+bug fix until that rule moved from a reference file into the main Verify
+loop. Per-expectation evidence: `evals/results/2026-12-31-code-writing.json`.
+Reproduce or extend it with one command:
+`node evals/run-behavioral.js --run --agent "<headless agent cmd>" --n 3`.
 
 ## Philosophy
 
