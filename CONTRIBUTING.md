@@ -85,7 +85,7 @@ If you change the canonical `description`, change it in every plugin or extensio
 ## Testing that a change actually changes behavior
 
 A skill is behavior-shaping text, not prose — validate it the way you'd validate code: by
-observing behavior, not by re-reading the wording. Trigger-routing evals are automated (`node evals/run-triggers.js`, run in CI); behavioral proof is still by hand before a behavior-changing PR:
+observing behavior, not by re-reading the wording. Trigger-routing evals are automated (`node evals/run-triggers.js`, run in CI); behavioral cases live in `evals/cases/` (Tier 3, see `evals/README.md`); run them with vs without the skill before a behavior-changing PR:
 
 1. **Establish a baseline.** Run the target scenario with the skill *absent* and capture what the
    agent does wrong — the exact rationalization or wrong turn, verbatim.

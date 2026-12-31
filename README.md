@@ -10,7 +10,18 @@ Most coding-agent mistakes are judgment failures, not syntax failures: guessing 
 building abstractions before the second case exists, patching symptoms, accepting review comments
 blindly, touching unrelated code, and saying "done" without evidence.
 
-greybeard is one unified operating discipline for that:
+greybeard is one unified operating discipline for that. Twenty seconds of before/after —
+"get the hostname from this URL":
+
+```js
+// without: a new dependency and a regex that breaks on ports and auth
+const parse = require('url-parse'); // + package.json, lockfile, audit surface
+const host = url.match(/:\/\/([^\/]+)/)[1];
+
+// with greybeard: rung 4 of the ladder, native platform, verified
+const host = new URL(url).hostname; // invalid input throws -> return null
+```
+
 
 1. **Think from facts** - surface load-bearing assumptions, ask only questions that change the implementation, and push back when the request is unsafe or overbuilt.
 2. **Build the minimum** - reuse what exists, prefer stdlib and native platform features, avoid speculative dependencies and abstractions.
@@ -19,14 +30,44 @@ greybeard is one unified operating discipline for that:
 5. **Use agents like tools** - delegate only independent or review-worthy work, with complete task-specific context.
 6. **Verify before done** - run the narrowest check that proves the behavior, then report the result plainly.
 
-## Skills
+## Positioning
 
-greybeard ships two focused skills under `skills/`:
+greybeard is not a lifecycle framework, not a TDD process, and not a planner.
+It is judgment discipline: two skills that govern how an agent decides, cuts,
+and proves — installable beside obra/superpowers or addyosmani/agent-skills
+for process, or alone. It deliberately borrows Karpathy's simplicity rules
+(think before coding, surgical changes, goal-driven verification) and
+Google's review standard (approve when code health improves; don't block on
+style). What is its own: the primitive ladder (existence → reuse → stdlib →
+native platform → installed dependency → one line → minimum custom code),
+"evidence expires on the next edit", never computing a test's expected value
+with the production helper, skill-diff review checks (sibling-rule and
+harness conflicts in prompt/skill changes), and code-review's Mode 2
+machinery for reviewing other people's MRs without mutating your checkout.
+
+## Start with code-review
+
+The flagship is **code-review**: a multi-axis review (Engineering & Quality,
+Standards & Architecture, Spec Compliance) with an evidence gate — every
+Must-fix must name a reachable call path, and the reviewer must try to refute
+its own findings before posting them. Self Review for your own branch, Review
+Other for someone else's MR/PR, follow-up passes that verify resolved threads
+against the code. Install it alone:
+
+```bash
+npx skills add nassiharel/greybeard --skill code-review
+```
+
+## The pair
+
+greybeard ships two focused skills under `skills/`; code-review is the
+standalone piece, **code-writing** is its pair — the judgment discipline that
+stops the slop before review has to catch it:
 
 | Skill | Path | When it activates |
 |-------|------|-------------------|
-| **code-writing** | `skills/code-writing/SKILL.md` | Writing, refactoring, debugging, planning, or verifying code work |
-| **code-review** | `skills/code-review/SKILL.md` | Multi-axis code review (Engineering & Quality, Standards & Architecture, Spec Compliance) in Self Review or Review Other mode |
+| **code-review** | `skills/code-review/SKILL.md` | Multi-axis code review in Self Review or Review Other mode |
+| **code-writing** | `skills/code-writing/SKILL.md` | Ambiguous requests, bloat, drive-by edits, random fixes, unverified done |
 
 Each skill keeps its core loop in `SKILL.md` and loads deeper checklists/playbooks from its `reference/` folder on demand.
 
@@ -35,10 +76,9 @@ Each skill keeps its core loop in `SKILL.md` and loads deeper checklists/playboo
 ### `npx skills`
 
 ```bash
-npx skills add nassiharel/greybeard
+npx skills add nassiharel/greybeard --skill code-review   # flagship, standalone
+npx skills add nassiharel/greybeard                        # both skills
 ```
-
-This installs the reusable skills from `skills/code-writing/` and `skills/code-review/`.
 
 ### Claude Code plugin
 
@@ -119,7 +159,13 @@ You should see smaller diffs, fewer invented abstractions, earlier clarifying qu
 root-cause debugging, review feedback checked before implementation, honest tests, and final answers
 that lead with what changed and what was verified.
 
-See [`examples/`](examples/) for small before/after proof cases. Trigger-routing evals live in `evals/` (`node evals/run-triggers.js`).
+See [`examples/`](examples/) for small before/after proof cases. Evals live in `evals/`:
+trigger-routing in CI (`node evals/run-triggers.js`), plus Tier 3 behavioral cases
+(`evals/cases/`, Anthropic skill-creator `evals.json` schema) run with vs without the skill.
+First behavioral run (2026-12-31, 3 scenarios, n=1 per cell, directional not a benchmark):
+**with skill 11/11 expectations, without 9/11** — including a loss that changed the skill:
+neither condition revert-verified a bug fix until that rule moved from a reference file into
+the main Verify loop. Per-expectation evidence: `evals/results/2026-12-31-code-writing.json`.
 
 ## Philosophy
 

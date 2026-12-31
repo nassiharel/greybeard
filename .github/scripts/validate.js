@@ -14,6 +14,7 @@
  *  7. Gemini CLI and OpenCode adapters point at in-repo instruction/plugin files.
  *  8. Backtick repo-relative paths in any *.md exist on disk (dead-path check).
  * 10. Trigger-routing evals pass (evals/run-triggers.js).
+ * 11. validate.js mutation tests pass (validate.test.js).
  *  9. AGENTS.md carries the safety rules the code-writing skill has (no silent
  *     weaker portable digest).
  *
@@ -23,7 +24,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const root = path.resolve(__dirname, '..', '..');
+const root = process.env.GREYBEARD_ROOT ? path.resolve(process.env.GREYBEARD_ROOT) : path.resolve(__dirname, '..', '..');
 const rootReal = fs.realpathSync(root);
 const errors = [];
 const warnings = [];
@@ -390,6 +391,19 @@ try {
   );
 } catch (e) {
   fail(`Trigger evals failed: ${(e.stderr || e.stdout || e.message).trim()}`);
+}
+
+// 11: mutation tests for this validator (skipped inside the tests themselves)
+if (!process.env.GREYBEARD_SKIP_VALIDATE_TESTS) {
+  try {
+    require('child_process').execFileSync(
+      process.execPath,
+      ['--test', path.join(root, '.github', 'scripts', 'validate.test.js')],
+      { stdio: 'pipe', encoding: 'utf8', env: { ...process.env, GREYBEARD_SKIP_VALIDATE_TESTS: '1' } }
+    );
+  } catch (e) {
+    fail(`validate.js mutation tests failed: ${(e.stdout || e.stderr || e.message).trim().split('\n').slice(-5).join('\n')}`);
+  }
 }
 
 if (warnings.length) {

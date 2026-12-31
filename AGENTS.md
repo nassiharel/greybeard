@@ -73,6 +73,7 @@ Fix at the shared source, not the first symptom path. After three failed fixes, 
 
 - For a bug, create or identify the smallest failing check before fixing when practical.
 - Non-trivial logic leaves one runnable check behind: targeted test, small new test, or focused assertion/self-check.
+- For a bug fix, revert-verify: passes with the fix, fails with only your hunk reverted, passes restored.
 - Use the narrowest existing command that covers the behavior.
 - Read exit code and output. Fix failures caused by your change.
 - If you cannot verify, say exactly what remains unverified and why.

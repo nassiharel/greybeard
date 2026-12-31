@@ -24,12 +24,12 @@
       "what is the capital of Australia"
     ],
     "positive": [
-      "what is the simplest way to implement this feature without overengineering",
-      "this code feels overengineered, cut the bloat and unnecessary dependencies",
-      "find the root cause of this flaky test instead of a random fix",
-      "refactor this module, it has premature abstraction and drive-by edits",
-      "is this yagni slop, can we build the minimal version",
-      "debugging this failure, find root cause, simplest minimal fix, no slop"
+      "this request is ambiguous, do not claim done without evidence",
+      "this change is bloat, premature abstraction and unnecessary dependencies",
+      "stop the drive-by edits drifting into unrelated code",
+      "that was a random fix, find the root cause instead",
+      "you claimed done without evidence, that is unverified",
+      "simplest minimal version please, no yagni slop or overengineering"
     ]
   }
 }
