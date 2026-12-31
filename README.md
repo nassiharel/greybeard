@@ -59,6 +59,8 @@ curl -o AGENTS.md \
   https://raw.githubusercontent.com/nassiharel/greybeard/main/AGENTS.md
 ```
 
+> **Warning:** this overwrites an existing `AGENTS.md`. Back it up first (`cp AGENTS.md AGENTS.md.bak`) or merge the greybeard rules into it manually. The portable file is the code-writing digest only; it does not include the code-review skill.
+
 Use `~/.codex/AGENTS.md` if you want the compact rules globally.
 
 ### Gemini CLI
@@ -96,6 +98,8 @@ curl --create-dirs -o .github/copilot-instructions.md \
   https://raw.githubusercontent.com/nassiharel/greybeard/main/.github/copilot-instructions.md
 ```
 
+> **Warning:** this overwrites an existing `.github/copilot-instructions.md`. Back it up first or merge manually.
+
 ## Files
 
 | File | Purpose |
@@ -115,7 +119,7 @@ You should see smaller diffs, fewer invented abstractions, earlier clarifying qu
 root-cause debugging, review feedback checked before implementation, honest tests, and final answers
 that lead with what changed and what was verified.
 
-See [`examples/`](examples/) for small before/after proof cases.
+See [`examples/`](examples/) for small before/after proof cases. Trigger-routing evals live in `evals/` (`node evals/run-triggers.js`).
 
 ## Philosophy
 

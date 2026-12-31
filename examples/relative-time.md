@@ -38,10 +38,11 @@ const label = rtf.format(days, "day");
 ## Check
 
 ```js
+import assert from "node:assert/strict";
 const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
-console.assert(rtf.format(-3, "day") === "3 days ago");
-console.assert(rtf.format(-1, "day") === "yesterday");
-console.assert(rtf.format(2, "hour") === "in 2 hours");
+assert(rtf.format(-3, "day") === "3 days ago");
+assert(rtf.format(-1, "day") === "yesterday");
+assert(rtf.format(2, "hour") === "in 2 hours");
 ```
 
 No dependency. Localized and correctly pluralized.

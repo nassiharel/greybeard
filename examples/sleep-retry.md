@@ -26,11 +26,12 @@ The wrapper is not wrong, but owning it is unnecessary for one retry path.
 ```js
 import { setTimeout as sleep } from "node:timers/promises";
 
+let result;
 try {
-  await fn();
+  result = await fn();
 } catch {
   await sleep(250);
-  await fn();
+  result = await fn();
 }
 ```
 
@@ -39,20 +40,24 @@ Extract a retry helper only when a second call site needs the same policy.
 ## Check
 
 ```js
+import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 
 let attempts = 0;
 const fn = async () => {
   attempts += 1;
   if (attempts === 1) throw new Error("try again");
+  return "ok";
 };
 
+let result;
 try {
-  await fn();
+  result = await fn();
 } catch {
   await sleep(250);
-  await fn();
+  result = await fn();
 }
 
-console.assert(attempts === 2);
+assert.equal(attempts, 2);
+assert.equal(result, "ok");
 ```

@@ -33,9 +33,10 @@ const id = crypto.randomUUID();
 ## Check
 
 ```js
+import assert from "node:assert/strict";
 const id = crypto.randomUUID();
-console.assert(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(id));
-console.assert(crypto.randomUUID() !== crypto.randomUUID());
+assert(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(id));
+assert(crypto.randomUUID() !== crypto.randomUUID());
 ```
 
 No dependency. No collisions to worry about.

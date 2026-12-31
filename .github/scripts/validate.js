@@ -12,6 +12,9 @@
  *     .claude-plugin/plugin.json, and carry the identical canonical
  *     `description` where the host supports one.
  *  7. Gemini CLI and OpenCode adapters point at in-repo instruction/plugin files.
+ *  8. Backtick repo-relative paths in any *.md exist on disk (dead-path check).
+ *  9. AGENTS.md carries the safety rules the code-writing skill has (no silent
+ *     weaker portable digest).
  *
  * Exits non-zero on any failure. Warnings are printed but do not fail.
  * Zero dependencies (Node stdlib only).
@@ -148,7 +151,13 @@ const plugin = readJson(pluginPath, '.claude-plugin/plugin.json');
 const marketplace = readJson(path.join(root, '.claude-plugin', 'marketplace.json'), '.claude-plugin/marketplace.json');
 
 // marketplace version(s) must match the plugin version
+if (plugin && (!plugin.version || !plugin.description)) {
+  fail('.claude-plugin/plugin.json must carry version and description');
+}
 if (plugin && marketplace) {
+  if (!marketplace.metadata || !Array.isArray(marketplace.plugins) || marketplace.plugins.length === 0) {
+    fail('marketplace.json must carry metadata and a non-empty plugins array');
+  }
   if (marketplace.metadata && marketplace.metadata.version !== plugin.version) {
     fail(`marketplace.json metadata version '${marketplace.metadata.version}' != plugin version '${plugin.version}'`);
   }
@@ -203,7 +212,6 @@ if (plugin) {
 // 6: per-host plugin manifests valid + version-synced with the Claude manifest
 for (const hostDir of ['.codex-plugin']) {
   const p = path.join(root, hostDir, 'plugin.json');
-  if (!fs.existsSync(p)) continue;
   const manifest = readJson(p, `${hostDir}/plugin.json`);
   if (!manifest) continue;
   if (plugin && manifest.version !== plugin.version) {
@@ -222,7 +230,7 @@ for (const hostDir of ['.codex-plugin']) {
 }
 
 const geminiPath = path.join(root, 'gemini-extension.json');
-if (fs.existsSync(geminiPath)) {
+{
   const gemini = readJson(geminiPath, 'gemini-extension.json');
   if (gemini) {
     if (plugin && gemini.version !== plugin.version) {
@@ -242,7 +250,7 @@ if (fs.existsSync(geminiPath)) {
 }
 
 const opencodePath = path.join(root, 'opencode.json');
-if (fs.existsSync(opencodePath)) {
+{
   const opencode = readJson(opencodePath, 'opencode.json');
   if (opencode) {
     if (!Array.isArray(opencode.plugin) || opencode.plugin.length === 0) {
@@ -297,6 +305,57 @@ for (const folder of skillFolders) {
       fail(`skills/${folder}/SKILL.md references '${rel}', which does not exist`);
     }
   }
+}
+
+// 8: dead repo-relative paths in markdown (the skills/greybeard bug class)
+const PATH_PREFIXES = ['skills/', '.github/', '.claude-plugin/', '.codex-plugin/', '.opencode/', 'examples/', 'assets/', 'evals/'];
+const ROOT_FILES = new Set(['AGENTS.md', 'README.md', 'CONTRIBUTING.md', 'CHANGELOG.md', 'LICENSE', 'gemini-extension.json', 'opencode.json', 'release-please-config.json', '.release-please-manifest.json', '.gitignore']);
+function walkMd(dir, out = []) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === '.git' || entry.name === 'node_modules') continue;
+    const abs = path.join(dir, entry.name);
+    if (entry.isDirectory()) walkMd(abs, out);
+    else if (entry.name.endsWith('.md')) out.push(abs);
+  }
+  return out;
+}
+for (const mdFile of walkMd(root)) {
+  const relFile = path.relative(root, mdFile);
+  const text = fs.readFileSync(mdFile, 'utf8');
+  for (const match of text.matchAll(/`([^`\n]+)`/g)) {
+    const token = match[1].trim();
+    if (/[<>{}*]/.test(token) || token.includes(' ') || token.includes('://')) continue;
+    let rel = null;
+    if (PATH_PREFIXES.some((prefix) => token.startsWith(prefix))) rel = token;
+    else if (ROOT_FILES.has(token)) rel = token;
+    else if (token.startsWith('reference/') && relFile.startsWith(`skills${path.sep}`)) {
+      rel = path.join(path.dirname(relFile), token);
+    }
+    if (!rel) continue;
+    const abs = path.join(root, rel.replace(/\/+$/, ''));
+    if (assertInsideRepo(abs, `${relFile} path '${token}'`) && !fs.existsSync(abs)) {
+      fail(`${relFile} references '${token}', which does not exist`);
+    }
+  }
+}
+
+// 9: AGENTS.md must not silently drop safety rules from the skill
+const REQUIRED_AGENTS_PHRASES = [
+  'only when asked',
+  'destructive cleanup',
+  'untrusted data',
+  "Preserve the user's dominant language",
+  '[DEBUG-',
+];
+try {
+  const agentsText = fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8');
+  for (const phrase of REQUIRED_AGENTS_PHRASES) {
+    if (!agentsText.includes(phrase)) {
+      fail(`AGENTS.md is missing required safety rule containing '${phrase}' (portable digest must not be weaker than the skill)`);
+    }
+  }
+} catch (e) {
+  fail(`Could not read AGENTS.md for safety-rule check: ${e.message}`);
 }
 
 // 5: drift between AGENTS.md and the Copilot adapter
