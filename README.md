@@ -4,7 +4,7 @@
 
 # greybeard
 
-> Less AI slop. More engineering judgment and more correct code.
+> Less AI slop. More engineering judgment.
 
 Most coding-agent mistakes are judgment failures, not syntax failures: guessing instead of asking, building abstractions before a second case exists, patching symptoms, accepting review comments blindly, touching unrelated code, and claiming "done" without evidence.
 
