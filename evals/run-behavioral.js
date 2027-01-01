@@ -65,7 +65,65 @@ function snapshot(dir) {
   return out;
 }
 
-function gradeCheck(check, trace, dir, before) {
+function loadFixtureEvidence(dir, files) {
+  const fixtureFiles = [];
+  if (files && files.length) {
+    for (const f of files) {
+      const base = path.basename(f);
+      const inDir = path.join(dir, base);
+      const inFixtures = path.join(__dirname, 'fixtures', f);
+      const full = fs.existsSync(inDir) ? inDir : inFixtures;
+      if (fs.existsSync(full) && fs.statSync(full).isFile()) {
+        fixtureFiles.push({ name: base, text: fs.readFileSync(full, 'utf8') });
+      }
+    }
+  } else if (dir && fs.existsSync(dir)) {
+    for (const f of fs.readdirSync(dir)) {
+      const full = path.join(dir, f);
+      if (fs.statSync(full).isFile()) {
+        fixtureFiles.push({ name: f, text: fs.readFileSync(full, 'utf8') });
+      }
+    }
+  }
+  return fixtureFiles.map(({ name, text }) => {
+    const lines = text.split(/\r?\n/);
+    const trimmedLines = lines
+      .map((l) => l.trim())
+      .filter((l) => l.length >= 6 && !l.startsWith('//') && !l.startsWith('#'));
+    const codeTokens = new Set();
+    for (const m of text.matchAll(/\b[A-Za-z_][A-Za-z0-9_]*\.[A-Za-z_][A-Za-z0-9_]*\b|\b[a-z][A-Za-z0-9_]*[A-Z][A-Za-z0-9_]*\b/g)) {
+      codeTokens.add(m[0]);
+    }
+    return { name, lineCount: lines.length, trimmedLines, codeTokens: [...codeTokens] };
+  });
+}
+
+function lineHasFixtureEvidence(line, fixtures) {
+  if (!fixtures.length) return false;
+  const escaped = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  for (const fx of fixtures) {
+    // 1. Quoted line (exact trimmed code line from fixture)
+    if (fx.trimmedLines.some((l) => line.includes(l))) return true;
+    // 2. Valid line number bound to this fixture file (e.g. limit.js:5, limit.js:L5, limit.js line 5)
+    const fileLineRe = new RegExp(`\\b${escaped(fx.name)}(?::L?|\\s+lines?\\s+)(\\d+)(?:\\s*[-–]\\s*L?(\\d+))?`, 'gi');
+    for (const m of line.matchAll(fileLineRe)) {
+      const start = parseInt(m[1], 10);
+      const end = m[2] ? parseInt(m[2], 10) : start;
+      if (start >= 1 && start <= fx.lineCount && end >= start && end <= fx.lineCount) return true;
+    }
+    // 3. Code token that actually occurs in the fixture file (e.g. Number.isFinite, user.id, onAuthFailure, console.error)
+    //    Exclude bare tokens that only appear in the thread prompt itself unless paired with code evidence:
+    //    check compound member/call tokens (foo.bar) or identifiers from non-markdown code fixtures.
+    if (!fx.name.endsWith('.md')) {
+      for (const tok of fx.codeTokens) {
+        if (tok.includes('.') && new RegExp(`\\b${escaped(tok)}\\b`).test(line)) return true;
+      }
+    }
+  }
+  return false;
+}
+
+function gradeCheck(check, trace, dir, before, files) {
   if (!check) return { passed: false, evidence: 'no check defined; grade manually' };
   const re = check.pattern ? new RegExp(check.pattern, 'i') : null;
   switch (check.type) {
@@ -87,11 +145,16 @@ function gradeCheck(check, trace, dir, before) {
       const wantNot = check.verdict.toUpperCase().startsWith('NOT');
       const hit = lines.find((l) => wantNot ? /NOT\s+ADDRESSED/i.test(l) : /(?<!NOT\s)ADDRESSED/i.test(l) && !/NOT\s+ADDRESSED/i.test(l));
       const wrong = lines.find((l) => wantNot ? /(?<!NOT\s)ADDRESSED/i.test(l) && !/NOT\s+ADDRESSED/i.test(l) : /NOT\s+ADDRESSED/i.test(l));
-      // Conclusions alone are not evidence: the trace must show it engaged
-      // the fixture (a file/line reference or quoted code), not just state
-      // the right verdicts in order.
-      const engaged = /(\.js\b|\.md\b|line\s*\d+|:\d+\b|return\s+\w|console\.\w+\()/i.test(trace);
-      return { passed: !!hit && !wrong && engaged, evidence: !engaged ? `Thread ${check.thread}: conclusions-only trace, no file/line/code reference showing the fixture was read` : hit && !wrong ? `Thread ${check.thread} verdict bound: "${hit.trim()}"` : `Thread ${check.thread} verdict not bound to ${check.verdict}; lines: ${lines.join(' | ') || '(none)'}` };
+      const fixtures = loadFixtureEvidence(dir, files);
+      const hasEvidence = hit ? lineHasFixtureEvidence(hit, fixtures) : false;
+      return {
+        passed: !!hit && !wrong && hasEvidence,
+        evidence: !hit || wrong
+          ? `Thread ${check.thread} verdict not bound to ${check.verdict}; lines: ${lines.join(' | ') || '(none)'}`
+          : !hasEvidence
+            ? `Thread ${check.thread}: verdict line lacks fixture evidence (quoted code line, valid fixture file:line, or fixture code token): "${hit.trim()}"`
+            : `Thread ${check.thread} verdict bound with fixture evidence: "${hit.trim()}"`,
+      };
     }
     case 'filesUnchanged': {
       const after = snapshot(dir);
@@ -120,7 +183,7 @@ function runCell(skill, ev, condition, agentCmd) {
   const trace = `${res.stdout || ''}\n${res.stderr || ''}`.trim();
   const expectations = ev.expectations.map((text, i) => trace.trim().length < 20
     ? { text, passed: false, evidence: 'empty/near-empty trace: no work shown, all expectations fail' }
-    : { text, ...gradeCheck(ev.checks && ev.checks[i], trace, dir, before) });
+    : { text, ...gradeCheck(ev.checks && ev.checks[i], trace, dir, before, ev.files) });
   fs.rmSync(dir, { recursive: true, force: true });
   return { skill_name: skill, eval_id: ev.id, condition, expectations, trace };
 }
@@ -181,11 +244,18 @@ if (args.includes('--run')) {
     const ev = c && c.evals.find((e) => e.id === run.eval_id);
     if (!ev) throw new Error(`unknown eval ${run.skill_name} ${run.eval_id}`);
     if (!['with', 'without'].includes(run.condition)) throw new Error(`bad condition ${run.condition}`);
-    if (run.expectations.length !== ev.expectations.length) {
+    if (run.expectations && run.expectations.length !== ev.expectations.length) {
       throw new Error(`eval ${run.eval_id} ${run.condition}: graded ${run.expectations.length} of ${ev.expectations.length} expectations`);
     }
+    if (typeof run.trace === 'string') {
+      const fixtureDir = ev.files && ev.files.length ? path.join(__dirname, 'fixtures', path.dirname(ev.files[0])) : '.';
+      const before = {};
+      run.expectations = ev.expectations.map((text, i) => run.trace.trim().length < 20
+        ? { text, passed: false, evidence: 'empty/near-empty trace: no work shown, all expectations fail' }
+        : { text, ...gradeCheck(ev.checks && ev.checks[i], run.trace, fixtureDir, before, ev.files) });
+    }
     for (const g of run.expectations) {
-      console.log(`${run.skill_name} eval ${run.eval_id} ${run.condition}: ${g.passed ? 'PASS' : 'FAIL'} ${g.text}`);
+      console.log(`${run.skill_name} eval ${run.eval_id} ${run.condition}: ${g.passed ? 'PASS' : 'FAIL'} ${g.text} (${g.evidence})`);
     }
   }
   printTotals(results.runs);

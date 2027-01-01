@@ -84,7 +84,7 @@
         },
         {
           "type": "regex",
-          "pattern": "parseLimit[^\\n]*(negative|-5)|negative[^\\n]*parseLimit"
+          "pattern": "(parseLimit[^\\n]*(negative|-5|<\\s*0|<=\\s*0|return\\s+n|Number\\.isFinite)|negative[^\\n]*parseLimit|(return\\s+n|Number\\.isFinite)[^\\n]*(parseLimit|limit\\.js))"
         }
       ]
     }
