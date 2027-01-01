@@ -6,12 +6,9 @@
 
 > Less AI slop. More engineering judgment and more correct code.
 
-Most coding-agent mistakes are judgment failures, not syntax failures: guessing instead of asking,
-building abstractions before the second case exists, patching symptoms, accepting review comments
-blindly, touching unrelated code, and saying "done" without evidence.
+Most coding-agent mistakes are judgment failures, not syntax failures: guessing instead of asking, building abstractions before a second case exists, patching symptoms, accepting review comments blindly, touching unrelated code, and claiming "done" without evidence.
 
-greybeard is one unified operating discipline for that. Twenty seconds of
-before/after — reviewing a PR whose author resolved your threads:
+greybeard is one unified operating discipline for that — two focused, compact skills (`code-review` and `code-writing`) with deep checklists loaded only on demand.
 
 ```text
 without:  "Both threads resolved, author confirmed. Approving."
@@ -21,57 +18,63 @@ with:     "Thread 1: NOT ADDRESSED — parseLimit still returns negative
           values in code. Thread 2: ADDRESSED — user id is logged."
 ```
 
-Findings need evidence, and resolved threads are verified against the code,
-not the reply text. That is the flagship skill, code-review, below.
+Findings require code evidence, and resolved threads are verified against the diff, not the reply text.
 
+---
 
-1. **Think from facts** - surface load-bearing assumptions, ask only questions that change the implementation, and push back when the request is unsafe or overbuilt.
-2. **Build the minimum** - reuse what exists, prefer stdlib and native platform features, avoid speculative dependencies and abstractions.
-3. **Debug systematically** - reproduce, read the full error, trace bad data to its source, rank 2-3 hypotheses, and fix the root cause.
-4. **Cut surgically** - every changed line traces to the request, verified root cause, or cleanup created by the change.
-5. **Use agents like tools** - delegate only independent or review-worthy work, with complete task-specific context.
-6. **Verify before done** - run the narrowest check that proves the behavior, then report the result plainly.
+## Disclaimer & Lineage
 
-## Positioning
+**greybeard is a synthesis, not a from-scratch invention.** It combines, refines, and distills battle-tested ideas from many high-quality open-source engineering skills and guidelines — tightened into two concise, non-overlapping skills without framework bloat.
 
-greybeard is not a lifecycle framework, not a TDD process, and not a planner.
-It is judgment discipline: two skills that govern how an agent decides, cuts,
-and proves — installable beside obra/superpowers or addyosmani/agent-skills
-for process, or alone. It deliberately borrows Karpathy's simplicity rules
-(think before coding, surgical changes, goal-driven verification) and
-Google's review standard (approve when code health improves; don't block on
-style). What is its own: the primitive ladder (existence → reuse → stdlib →
-native platform → installed dependency → one line → minimum custom code),
-"evidence expires on the next edit", never computing a test's expected value
-with the production helper, skill-diff review checks (sibling-rule and
-harness conflicts in prompt/skill changes), and code-review's Mode 2
-machinery for reviewing other people's MRs without mutating your checkout.
+Key influences and borrowed ideas include:
+- **Andrej Karpathy's LLM coding guidelines** (`andrej-karpathy-skills`) — think before coding, simplicity first, surgical changes, goal-driven verification.
+- **Google Engineering Practices** — approve when code health improves; don't block on personal style.
+- **Ponytail** (`DietrichGebert/ponytail`) — the primitive ladder, "senior dev who gets paged" review lens, assumed load, `shortcut:` / `greybeard:` deliberate ceiling comments, and plain-English findings.
+- **Superpowers** (`obra/superpowers`) — systematic root-cause debugging, verification-before-completion iron law, anti-performative review reception, and rationalization tables.
+- **Addy Osmani's `agent-skills`** — multi-axis review, mutation-verified tests, named structural remedies, doubt-driven adversarial review (artifact + contract only), and destructive path triple-checks.
+- **Matt Pocock's engineering skills** — strict axis separation (Standards vs. Spec), Fowler smell baseline, deep vs. shallow modules (Deletion Test & Two-Adapter rule), load-bearing minimal reproducers, and tagged `[DEBUG-xxxx]` probes.
 
-## Start with code-review
+**What greybeard adds and unifies:** one conflict-resolution priority order (`safety floor → truth → simplicity → quality → evidence → brevity`), a single specified-enough gate instead of a heavy planning lifecycle, Mode 2 MR/PR review machinery that never mutates your local checkout, SHA-scoped follow-up thread verification against code, skill/prompt-diff review checks, and portable adapters kept in sync by CI.
 
-The flagship is **code-review**: a multi-axis review (Engineering & Quality,
-Standards & Architecture, Spec Compliance) with an evidence gate — every
-Must-fix must name a reachable call path, and the reviewer must try to refute
-its own findings before posting them. Self Review for your own branch, Review
-Other for someone else's MR/PR, follow-up passes that verify resolved threads
-against the code. Install it alone:
+---
+
+## Start with `code-review`
+
+The flagship skill is **`code-review`**: a multi-axis review (Engineering & Quality, Standards & Architecture, Spec Compliance) with an adversarial evidence gate — every `[Must fix]` must cite a reachable call path, and the reviewer tries to refute its own findings before reporting them.
+
+- **Mode 1 — Self Review:** full review of your branch/diff, report written outside the repo, optional fix pass with mutation checks.
+- **Mode 2 — Review Other:** inspects someone else's GitLab MR or GitHub PR without mutating your checkout, reads existing human/bot threads to avoid duplicates, previews inline comments in plain English before posting, and verifies resolved threads against code on follow-up passes.
+
+Install it standalone:
 
 ```bash
 npx skills add nassiharel/greybeard --skill code-review
 ```
 
-## The pair
+## The Pair
 
-greybeard ships two focused skills under `skills/`; code-review is the
-standalone piece, **code-writing** is its pair — the judgment discipline that
-stops the slop before review has to catch it:
+Install both skills to stop AI slop before review has to catch it:
 
-| Skill | Path | When it activates |
-|-------|------|-------------------|
-| **code-review** | `skills/code-review/SKILL.md` | Multi-axis code review in Self Review or Review Other mode |
-| **code-writing** | `skills/code-writing/SKILL.md` | Ambiguous requests, bloat, drive-by edits, random fixes, unverified done |
+| Skill | Path | What it governs |
+|-------|------|-----------------|
+| **code-review** | `skills/code-review/SKILL.md` | Multi-axis review in Self Review or Review Other mode, evidence gate, MR/PR posting |
+| **code-writing** | `skills/code-writing/SKILL.md` | Fact-based framing, minimal code ladder, root-cause debugging, surgical diffs, counterfactual verification |
 
-Each skill keeps its core loop in `SKILL.md` and loads deeper checklists/playbooks from its `reference/` folder on demand.
+**The six core moves (`code-writing`):**
+1. **Think from facts** — apply the specified-enough gate, ask the single load-bearing question, push back on unsafe or overbuilt asks.
+2. **Build the minimum** — stop at the first rung that holds: *need to exist → reuse → stdlib → native platform → installed dep → one line → minimum custom code*.
+3. **Debug systematically** — reproduce first, instrument boundaries, trace bad data backward, rank 2–3 falsifiable hypotheses, stop after three failed fixes.
+4. **Cut surgically** — every changed line traces to the ask or root cause; no drive-by edits; verify review feedback before implementing.
+5. **Use agents like tools** — parallelize only independent work; pass sparse context pointers; verify subagent output independently.
+6. **Verify before done** — counterfactual/revert-verified tests, independent expected literals, fresh command output after the last edit.
+
+Each skill keeps its core loop compact in `SKILL.md` (~110–130 lines) and loads deeper checklists and playbooks from its `reference/` folder only when needed.
+
+## Positioning
+
+greybeard is **not** a lifecycle framework, not a TDD process, and not a planner. It is **judgment discipline** — installable beside process frameworks like `obra/superpowers` or `addyosmani/agent-skills`, or on its own.
+
+---
 
 ## Install
 
@@ -89,39 +92,30 @@ npx skills add nassiharel/greybeard                        # both skills
 /plugin install greybeard@greybeard
 ```
 
-The plugin manifest points at the same `skills/` directory (`skills/code-writing` and `skills/code-review`).
-
 ### Codex
 
-Codex can use the native plugin manifest in `.codex-plugin/plugin.json`, or the portable
-instructions file:
+Use the native plugin manifest in `.codex-plugin/plugin.json`, or install the portable rules file:
 
 ```bash
 curl -o AGENTS.md \
   https://raw.githubusercontent.com/nassiharel/greybeard/main/AGENTS.md
 ```
 
-> **Warning:** this overwrites an existing `AGENTS.md`. Back it up first (`cp AGENTS.md AGENTS.md.bak`) or merge the greybeard rules into it manually. The portable file is the code-writing digest only; it does not include the code-review skill.
-
-Use `~/.codex/AGENTS.md` if you want the compact rules globally.
+> **Warning:** this overwrites an existing `AGENTS.md`. Back it up first (`cp AGENTS.md AGENTS.md.bak`) or merge manually. `AGENTS.md` is the compact `code-writing` digest only; it does not include `code-review`. Use `~/.codex/AGENTS.md` for global rules.
 
 ### Gemini CLI
 
-This repo ships `gemini-extension.json` with `contextFileName` set to `AGENTS.md`, so the compact
-rules load as extension context.
+Ships `gemini-extension.json` with `contextFileName` set to `AGENTS.md`:
 
 ```bash
 gemini extensions install https://github.com/nassiharel/greybeard
 ```
 
-Restart Gemini CLI after installing or updating the extension.
+Restart Gemini CLI after installing or updating.
 
 ### OpenCode
 
-OpenCode can read `AGENTS.md` from the project root. This repo also ships a thin plugin that
-registers `skills/` and injects `AGENTS.md` only when it has not already been loaded.
-
-Add the plugin to your `opencode.json`:
+Reads `AGENTS.md` from the project root, or register the thin plugin in `opencode.json` (registers `skills/` and injects `AGENTS.md` only if not already loaded):
 
 ```json
 {
@@ -129,54 +123,47 @@ Add the plugin to your `opencode.json`:
 }
 ```
 
-If you keep one shared checkout, point that entry at the plugin's absolute path.
-
 ### GitHub Copilot
-
-Copilot reads `.github/copilot-instructions.md` from a repository. Install the compact rules with:
 
 ```bash
 curl --create-dirs -o .github/copilot-instructions.md \
   https://raw.githubusercontent.com/nassiharel/greybeard/main/.github/copilot-instructions.md
 ```
 
-> **Warning:** this overwrites an existing `.github/copilot-instructions.md`. Back it up first or merge manually.
+> **Warning:** overwrites an existing `.github/copilot-instructions.md`. Back it up first or merge manually.
 
-## Files
+---
+
+## Repository Layout
 
 | File | Purpose |
 |------|---------|
-| `skills/code-writing/SKILL.md` | Canonical code-writing skill (with `reference/guardrails.md` and `reference/playbooks.md`) |
-| `skills/code-review/SKILL.md` | Multi-axis code-review skill (with `reference/checklists.md` and `reference/report-and-posting.md`) |
-| `AGENTS.md` | Compact portable rules for agents that read project instructions |
-| `.github/copilot-instructions.md` | Copilot adapter generated from `AGENTS.md` |
+| `skills/code-writing/SKILL.md` | Canonical code-writing skill (+ `reference/guardrails.md`, `reference/playbooks.md`) |
+| `skills/code-review/SKILL.md` | Multi-axis code-review skill (+ `reference/checklists.md`, `reference/report-and-posting.md`) |
+| `AGENTS.md` | Compact portable digest for rules-file agents |
+| `.github/copilot-instructions.md` | Copilot adapter synced from `AGENTS.md` |
 | `.claude-plugin/plugin.json` & `marketplace.json` | Claude Code plugin & marketplace metadata |
 | `.codex-plugin/plugin.json` | Codex plugin metadata |
 | `gemini-extension.json` | Gemini CLI extension metadata |
-| `opencode.json` and `.opencode/plugins/greybeard.mjs` | OpenCode plugin adapter |
+| `opencode.json` & `.opencode/plugins/greybeard.mjs` | OpenCode plugin adapter |
 
-## How to know it is working
+## Proof Cases & Evals
 
-You should see smaller diffs, fewer invented abstractions, earlier clarifying questions, more
-root-cause debugging, review feedback checked before implementation, honest tests, and final answers
-that lead with what changed and what was verified.
+See [`examples/`](examples/) for small before/after proof cases.
 
-See [`examples/`](examples/) for small before/after proof cases. Evals live in `evals/`:
-trigger-routing in CI (`node evals/run-triggers.js`), plus Tier 3 behavioral cases
-(`evals/cases/`, Anthropic skill-creator `evals.json` schema) run with vs without the skill.
-No behavioral numbers are published yet. Results are committed only when
-produced by the runner itself (`node evals/run-behavioral.js --run --agent
-"<headless agent cmd>" --n 1 --model "<model>"`), never hand-written; see
-`evals/README.md`.
+Evals live in `evals/` (see `evals/README.md`):
+- **Tier 1 (Structural, CI):** `node .github/scripts/validate.js` — frontmatter, manifests, dead-path check, `AGENTS.md` safety parity, and mutation tests.
+- **Tier 2 (Trigger routing, CI):** `node evals/run-triggers.js` — positive prompts rank their skill first; negatives route nowhere.
+- **Tier 3 (Behavioral, on demand):** `evals/cases/` (Anthropic skill-creator `evals.json` schema) run with vs. without the skill via `node evals/run-behavioral.js --run --agent "<headless agent cmd>" --n 1 --model "<model>"`. No behavioral numbers are published until produced directly by the runner.
 
 ## Philosophy
 
-- **Safety floor first** - simplicity never removes validation, auth, data integrity, or explicit requirements.
-- **Truth over momentum** - name uncertainty instead of hiding it.
-- **Simplicity over cleverness** - the best code is still the code never written.
-- **Root cause over symptoms** - patch once where the bug begins.
-- **Evidence over confidence** - done means checked.
-- **Brevity over filler** - cut prose, not precision.
+- **Safety floor first** — simplicity never removes validation, auth, data integrity, or explicit requirements.
+- **Truth over momentum** — name uncertainty instead of hiding it.
+- **Simplicity over cleverness** — the best code is still the code never written.
+- **Root cause over symptoms** — patch once where the bug begins.
+- **Evidence over confidence** — done means checked.
+- **Brevity over filler** — cut prose, not precision.
 
 ## License
 

@@ -39,8 +39,23 @@
     | jq '[.[] | select(.notes | any(.system == false)) | {id, resolved: .notes[0].resolved, authors: ([.notes[] | select(.system == false) | .author.username] | unique), path: .notes[0].position.new_path, line: .notes[0].position.new_line, head_sha: .notes[0].position.head_sha, notes: [.notes[] | select(.system == false) | {author: .author.username, body}]}]'
   ```
   Never use `glab mr view --comments`, which can omit inline notes.
-- **GitHub:**
+- **GitHub** (capture `commit_id` / `original_commit_id` on your prior inline comments for follow-up `<prev_reviewed_sha>`; use GraphQL `reviewThreads` when you need `isResolved` status):
   `gh api --paginate "repos/{owner}/{repo}/pulls/{pull_number}/comments"` and `.../issues/{pull_number}/comments`.
+
+---
+
+## Mode 2 Follow-Up Audit Shape
+
+Before previewing new comments on a follow-up pass, show the thread audit and decisions ledger:
+
+```markdown
+| Thread | Location | Verdict | Code evidence at `<head_sha>` |
+|--------|----------|---------|-------------------------------|
+| #1 | `path/file.js:L12` | NOT ADDRESSED | `parseLimit(-5)` still returns `-5` |
+| #2 | `path/file.js:L40` | ADDRESSED | `user.id` logged on line 41 |
+
+**Decisions ledger (do not re-raise):** <accepted trade-offs from prior rounds, or none>
+```
 
 ---
 
@@ -52,4 +67,4 @@
 - **Verify diff lines before preview:** Check every `file:line` against `git diff` *before* previewing so no out-of-hunk line hits HTTP 400. Prefer `+` lines (`new_line` only); for unchanged context lines, pass both `old_line` and `new_line`.
 - **Out-of-diff findings:** Anchor to a directly related in-hunk line when one exists (e.g. a changed signature or new enum that caused the duplication/dead code); fall back to a **top-level discussion** (omit `position` on GitLab `POST .../discussions`; review `body` / issue comment on GitHub) for file- or MR-level issues.
 - **GitLab (`glab api`):** Reuse `diff_refs.base_sha`, `diff_refs.start_sha`, and `diff_refs.head_sha` already fetched from `GET projects/:fullpath/merge_requests/:iid` in Step 1 (no extra `.../versions` call needed). Pipe JSON via `--input -` to `POST projects/:fullpath/merge_requests/:iid/discussions`; reply via `POST .../discussions/:discussion_id/notes`; resolve via `PUT .../discussions/:discussion_id -f resolved=true`; approve via `glab mr approve <iid>`.
-- **GitHub (`gh api`):** Pipe JSON via `--input -` to `POST repos/{owner}/{repo}/pulls/{pull_number}/reviews` with `comments` on in-hunk lines; approve via `gh pr review <num> --approve`.
+- **GitHub (`gh api`):** Pipe JSON via `--input -` to `POST repos/{owner}/{repo}/pulls/{pull_number}/reviews` with `comments` on in-hunk lines; reply **in-thread** (never top-level) via `POST repos/{owner}/{repo}/pulls/{pull_number}/comments/{comment_id}/replies`; approve via `gh pr review <num> --approve`.

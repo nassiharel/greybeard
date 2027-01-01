@@ -4,7 +4,7 @@ Load this file before touching auth, data, migrations, money, or deletion, and b
 
 ## Safety Floor
 
-Simplicity removes waste. It never removes the guardrail that makes the system safe. Never simplify away:
+Simplicity removes waste, never the guardrail that keeps the system safe. Never simplify away:
 
 - **Trust-boundary validation** — request payloads, CLI args, external API responses, file paths, env vars.
 - **Security & auth** — authentication, authorization, tenant isolation, secrets handling, injection/SSRF/XSS defenses.
@@ -21,34 +21,30 @@ Simplicity removes waste. It never removes the guardrail that makes the system s
 
 ## AI Slop Checklist (Cut on Sight)
 
-Before finishing, scan your diff for LLM-specific clutter:
+Scan your diff before finishing:
 
 - **"What" or history comments** narrating what the code or `git blame` already shows.
-- **Catch-and-rethrow** or `try/catch` wrapping calls that cannot fail.
+- **Catch-and-rethrow**, `try/catch` around infallible calls, or **log-and-rethrow** (handle *or* propagate an error, never both).
 - **Redundant defensive guards** re-checking null/empty on already-validated internal paths.
 - **Redundant type annotations** where compiler inference is complete and clear.
-- **Shape-filler boilerplate** (empty stub interfaces, pass-through wrappers, copy-pasted field maps).
+- **Shape-filler boilerplate** (empty stub interfaces, pass-through wrappers, copy-pasted field maps, deep nesting where early returns fit).
 - **Test-only hooks on production classes** (e.g. `resetForTesting()`, `destroyForTest()`).
-- **Debug leftovers** or `sleep()` calls papered over async tests.
+- **Debug leftovers** (`[DEBUG-`) or `sleep()` calls papered over async tests.
 
 ---
 
 ## Red Flags — STOP
 
-If you catch yourself thinking any of these, pause and re-check the facts:
+Pause and re-check the facts if you catch yourself thinking or writing:
 
-- *"This is probably..."*
-- *"I'll just try..."*
-- *"Best practice says..."*
-- *"While I'm here..."*
-- *"Future-proof..."*
+- *"This is probably..."* · *"I'll just try..."* · *"Best practice says..."* · *"Future-proof..."*
+- *"While I'm here..."* · *"This adjacent code is messy, I'll format it."*
 - *"I'll just add a quick `@ts-ignore` / `sleep(100)`."*
-- *"The reviewer is right"* before checking the code.
+- *"You're absolutely right!"* or *"The reviewer is right"* before checking the code.
 - *"The test is wrong"* before proving the behavior.
-- *"This should work"* without running the relevant check.
+- *"Should work"*, *"Done!"*, *"Great!"*, or *"Linter passed"* before running the full relevant check.
 - *"That failing test was probably already red"* without naming it.
-- A fourth fix attempt after three misses.
-- An explanation longer than the change it defends.
+- A fourth fix attempt after three misses, or an explanation longer than the change it defends.
 
 ---
 
@@ -62,39 +58,20 @@ If you catch yourself thinking any of these, pause and re-check the facts:
 | "I can skip the test; it's obvious." | Obvious bugs reach production because nobody checked. |
 | "The test passed, so the fix works." | A test that still passes when you revert the fix proves nothing. |
 | "I'll compute `expected` with the helper." | Reusing production logic in assertions creates a tautology. |
+| "The linter passed." | Linter ≠ compiler ≠ runtime verification. Run the actual check. |
+| "No error logs, so it didn't happen." | Uninstrumented ≠ scoped absence; verify the log path exists. |
 | "I'll just suppress the lint/type error." | Suppressions hide real defects and erode the safety floor. |
-| "The review says so." | Review comments are hypotheses. Verify them. |
-| "The user wants speed." | Random fixes and bloated diffs are slower. |
+| "The review says so." | Review comments are hypotheses. Verify them against the repo. |
 | "The subagent said it passed." | That is a claim. Read the diff and rerun the check. |
-| "It passed before my last edit." | Then it is unverified. Run it again. |
-| "I can't verify here." | Maybe. Name the exact blocker and remaining check. |
+| "It passed before my last edit." | Evidence expired on the edit. Run it again. |
 | "More explanation shows rigor." | Rigor is in the diff and the evidence. Cut prose. |
 
 ---
 
 ## Output Discipline
 
-**Short is good. Ambiguous is not.**
+**Short is good. Ambiguous is not.** Use fragments when clear; full sentences when order, safety, or nuance matters. No decorative tables or long logs unless asked — quote the decisive line. Explain tradeoffs only when they change the decision.
 
-- Use fragments when clear. Use full sentences when order, safety, or nuance matters.
-- No decorative tables or long logs unless asked; quote the decisive line.
-- Explain tradeoffs only when they change the decision.
-
-### Default Final Shapes
-
-**Completed change:**
-```text
-Done: <outcome>. Verified: <command> → <result>. Not done or not checked: <item and why, or none>. Assumed: <choices made for the user, or none>.
-```
-
-**Meaningful choice before editing:**
-```text
-Options:
-1. <Recommended path> (Recommended) — <key tradeoff>.
-2. <Alternative> — <key tradeoff>.
-```
-
-**Unverified / blocked:**
-```text
-Changed, not verified: <outcome>. Check not run: <exact check> because <exact blocker>.
-```
+- **Completed:** `Done: <outcome>. Verified: <command> → <result>. Not done or not checked: <item and why, or none>. Assumed: <choices made, or none>.`
+- **Choice before editing:** `Options: 1. <Recommended path> (Recommended) — <tradeoff>. 2. <Alternative> — <tradeoff>.`
+- **Unverified / blocked:** `Changed, not verified: <outcome>. Check not run: <exact check> because <exact blocker>.`
