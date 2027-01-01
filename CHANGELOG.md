@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.1.1](https://github.com/nassiharel/greybeard/compare/v1.1.0...v1.1.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **evals:** delete hand-written results, replaced by graded run ([cc734bb](https://github.com/nassiharel/greybeard/commit/cc734bbf3603a67e7aba6a595a689e6cb90d54f1))
+* **evals:** delete hand-written results, replaced by graded run ([3e9170c](https://github.com/nassiharel/greybeard/commit/3e9170c00061648b587479137fdc9b6c4e4c7117))
+* **evals:** delete unprovenanced artifact evals/results/2026-12-31-behavioral.json ([1f13303](https://github.com/nassiharel/greybeard/commit/1f1330380960f96bccfb5d3d451469282f981f7b))
+* **evals:** delete unprovenanced artifact examples/real-pr8-review.md ([51b15a3](https://github.com/nassiharel/greybeard/commit/51b15a37d86ebcfefe2ab91ca5e92d94eb59ea9e))
+* **evals:** make behavioral artifacts true (round 3) ([86ef3df](https://github.com/nassiharel/greybeard/commit/86ef3df36404d8854f6260ac7f2349115416ac3c))
+* **evals:** make behavioral artifacts true, bound graders, real PR example ([47c850c](https://github.com/nassiharel/greybeard/commit/47c850cda62c681bdaabe556ed1e33c89ea6a919))
+* **evals:** remove unprovenanced results and example, bound conclusions-only traces ([8cc20d7](https://github.com/nassiharel/greybeard/commit/8cc20d772a5c5c5eb899daa409257f2d9433b283))
+* **evals:** round 4 provenance ([876dc42](https://github.com/nassiharel/greybeard/commit/876dc422105e3079da4ba5bb8a660b88450b40e9))
+
 ## [1.1.0](https://github.com/nassiharel/greybeard/releases/tag/v1.1.0) (2026-12-31)
 
 
