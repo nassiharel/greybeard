@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.2](https://github.com/nassiharel/greybeard/compare/v1.1.1...v1.1.2) (2027-01-01)
+
+
+### Bug Fixes
+
+* **evals:** bind threadVerdict evidence per line and relax eval 3 check 3 ([8bec766](https://github.com/nassiharel/greybeard/commit/8bec7669ea2a79ecd15533f17894c133f718d592))
+
 ## [1.1.1](https://github.com/nassiharel/greybeard/compare/v1.1.0...v1.1.1) (2027-01-01)
 
 
