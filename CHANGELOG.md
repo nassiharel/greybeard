@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.3](https://github.com/nassiharel/greybeard/compare/v1.1.2...v1.1.3) (2027-01-01)
+
+
+### Bug Fixes
+
+* **evals:** make eval 3 check 3 a fixtureEvidence check, bind verdicts to the block above ([b5ac99b](https://github.com/nassiharel/greybeard/commit/b5ac99bdfe0371fe410f3574e46d083dc9ae0e57))
+
 ## [1.1.2](https://github.com/nassiharel/greybeard/compare/v1.1.1...v1.1.2) (2027-01-01)
 
 
