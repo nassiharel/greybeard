@@ -32,12 +32,18 @@ results file that only shows wins is marketing, not evals.
 
 As of 2026-12-31 the maintainer environment has no authenticated headless
 agent available to `--run` (the installed agent CLI returns an auth error),
-so no behavioral numbers are published and no results file is committed.
-Simulated or hand-written traces are not evidence and must not be committed
-as results. The first committed results file must be the exact output of:
+so no behavioral numbers are published and no behavioral results file is
+committed. Simulated or hand-written traces are not behavioral evidence.
+The first committed behavioral results file must be the exact output of:
 
 ```bash
 node evals/run-behavioral.js --run --agent "<real headless agent cmd>" --n 1 --model "<real model name>"
 ```
 
 with README numbers taken from `--grade` of that file.
+
+`evals/results/readme-demo-grade.{json,txt}` is not a behavioral run: it is
+the grader's own output for the two review texts in the README demo, kept so
+the showcased contrast can be re-checked (`node evals/run-behavioral.js
+--grade evals/results/readme-demo-grade.json`). It says nothing about any
+agent or model.

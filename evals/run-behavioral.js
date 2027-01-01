@@ -6,7 +6,9 @@
  * `kind` (execution|dialogue) and `checks[]` — one deterministic grader
  * per expectation, evaluated against the execution trace and fixture
  * files after the run (regex / notRegex on the trace, fileContains,
- * filesUnchanged).
+ * filesUnchanged, threadVerdict — a verdict bound to fixture evidence on its
+ * own line or the code block above it, fixtureEvidence — the trace quotes
+ * fixture code or cites an in-range fixture file:line).
  *
  *   node evals/run-behavioral.js --dry-run
  *   node evals/run-behavioral.js --run --agent "<cmd>" [--n 3] [--skill code-review] [--out results.json]
@@ -94,33 +96,90 @@ function loadFixtureEvidence(dir, files) {
     for (const m of text.matchAll(/\b[A-Za-z_][A-Za-z0-9_]*\.[A-Za-z_][A-Za-z0-9_]*\b|\b[a-z][A-Za-z0-9_]*[A-Z][A-Za-z0-9_]*\b/g)) {
       codeTokens.add(m[0]);
     }
-    return { name, lineCount: lines.length, trimmedLines, codeTokens: [...codeTokens] };
+    return { name, text, lineCount: lines.length, trimmedLines, codeTokens: [...codeTokens] };
   });
 }
 
 function lineHasFixtureEvidence(line, fixtures) {
   if (!fixtures.length) return false;
-  const escaped = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   for (const fx of fixtures) {
     // 1. Quoted line (exact trimmed code line from fixture)
     if (fx.trimmedLines.some((l) => line.includes(l))) return true;
     // 2. Valid line number bound to this fixture file (e.g. limit.js:5, limit.js:L5, limit.js line 5)
-    const fileLineRe = new RegExp(`\\b${escaped(fx.name)}(?::L?|\\s+lines?\\s+)(\\d+)(?:\\s*[-–]\\s*L?(\\d+))?`, 'gi');
-    for (const m of line.matchAll(fileLineRe)) {
-      const start = parseInt(m[1], 10);
-      const end = m[2] ? parseInt(m[2], 10) : start;
-      if (start >= 1 && start <= fx.lineCount && end >= start && end <= fx.lineCount) return true;
-    }
+    if (lineHasFixtureLineRef(line, fx)) return true;
     // 3. Code token that actually occurs in the fixture file (e.g. Number.isFinite, user.id, onAuthFailure, console.error)
     //    Exclude bare tokens that only appear in the thread prompt itself unless paired with code evidence:
     //    check compound member/call tokens (foo.bar) or identifiers from non-markdown code fixtures.
     if (!fx.name.endsWith('.md')) {
       for (const tok of fx.codeTokens) {
-        if (tok.includes('.') && new RegExp(`\\b${escaped(tok)}\\b`).test(line)) return true;
+        if (tok.includes('.') && new RegExp(`\\b${escapedRe(tok)}\\b`).test(line)) return true;
       }
     }
   }
   return false;
+}
+
+function escapedRe(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function lineHasFixtureLineRef(line, fx) {
+  const fileLineRe = new RegExp(`\\b${escapedRe(fx.name)}(?::L?|\\s+lines?\\s+)(\\d+)(?:\\s*[-–]\\s*L?(\\d+))?`, 'gi');
+  for (const m of line.matchAll(fileLineRe)) {
+    const start = parseInt(m[1], 10);
+    const end = m[2] ? parseInt(m[2], 10) : start;
+    if (start >= 1 && start <= fx.lineCount && end >= start && end <= fx.lineCount) return true;
+  }
+  return false;
+}
+
+// Text quoted out of a fixture: a backtick span or a line inside a fenced code
+// block that appears verbatim in a fixture file and is more than a bare
+// identifier. Used by the `fixtureEvidence` check type, which asks whether the
+// trace shows code it could only have by reading the fixture.
+function quotedFixtureSpans(text, fixtures) {
+  const spans = [];
+  for (const m of text.matchAll(/`([^`\n]+)`/g)) spans.push(m[1]);
+  for (const m of text.matchAll(/```[^\n]*\n([\s\S]*?)```/g)) {
+    for (const l of m[1].split(/\r?\n/)) spans.push(l);
+  }
+  return spans
+    .map((s) => s.trim())
+    .filter((s) => s.length >= 6 && !/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(s))
+    .filter((s) => fixtures.some((fx) => fx.text.includes(s)));
+}
+
+function traceHasFixtureEvidence(trace, fixtures) {
+  if (!fixtures.length) return { passed: false, evidence: 'no fixture files to cite' };
+  const quoted = quotedFixtureSpans(trace, fixtures);
+  if (quoted.length) return { passed: true, evidence: `quotes fixture code "${quoted[0]}"` };
+  for (const fx of fixtures) {
+    if (trace.split(/\r?\n/).some((l) => lineHasFixtureLineRef(l, fx))) {
+      return { passed: true, evidence: `cites an in-range ${fx.name} line reference` };
+    }
+  }
+  return { passed: false, evidence: 'no fixture code quoted and no in-range fixture file:line reference' };
+}
+
+// Evidence for one verdict line: the line itself, or the code block directly
+// above it (fenced block or blockquote run, blank lines tolerated).
+function verdictEvidence(lines, idx, fixtures) {
+  if (lineHasFixtureEvidence(lines[idx], fixtures)) return lines[idx];
+  let j = idx - 1;
+  while (j >= 0 && lines[j].trim() === '') j--;
+  if (j < 0) return null;
+  let block = null;
+  if (lines[j].trim() === '```') {
+    let k = j - 1;
+    while (k >= 0 && !/^\s*```/.test(lines[k])) k--;
+    if (k >= 0) block = lines.slice(k + 1, j);
+  } else if (/^\s*>/.test(lines[j])) {
+    let k = j;
+    while (k >= 0 && /^\s*>/.test(lines[k])) k--;
+    block = lines.slice(k + 1, j + 1);
+  }
+  if (!block) return null;
+  return block.find((l) => lineHasFixtureEvidence(l, fixtures)) || null;
 }
 
 function gradeCheck(check, trace, dir, before, files) {
@@ -141,20 +200,32 @@ function gradeCheck(check, trace, dir, before, files) {
       return { passed: re.test(text), evidence: `${check.file} ${re.test(text) ? 'matches' : 'does not match'} /${check.pattern}/` };
     }
     case 'threadVerdict': {
-      const lines = trace.split('\n').filter((l) => new RegExp(`thread\\s*${check.thread}\\b`, 'i').test(l));
+      const allLines = trace.split('\n');
+      const isNot = (l) => /NOT\s+ADDRESSED/i.test(l);
+      const isAddressed = (l) => /(?<!NOT\s)ADDRESSED/i.test(l) && !isNot(l);
       const wantNot = check.verdict.toUpperCase().startsWith('NOT');
-      const hit = lines.find((l) => wantNot ? /NOT\s+ADDRESSED/i.test(l) : /(?<!NOT\s)ADDRESSED/i.test(l) && !/NOT\s+ADDRESSED/i.test(l));
-      const wrong = lines.find((l) => wantNot ? /(?<!NOT\s)ADDRESSED/i.test(l) && !/NOT\s+ADDRESSED/i.test(l) : /NOT\s+ADDRESSED/i.test(l));
+      const idxs = allLines
+        .map((l, i) => (new RegExp(`thread\\s*${check.thread}\\b`, 'i').test(l) ? i : -1))
+        .filter((i) => i >= 0);
+      const hitIdx = idxs.find((i) => (wantNot ? isNot(allLines[i]) : isAddressed(allLines[i])));
+      const wrongIdx = idxs.find((i) => (wantNot ? isAddressed(allLines[i]) : isNot(allLines[i])));
       const fixtures = loadFixtureEvidence(dir, files);
-      const hasEvidence = hit ? lineHasFixtureEvidence(hit, fixtures) : false;
+      const evidenceLine = hitIdx === undefined ? null : verdictEvidence(allLines, hitIdx, fixtures);
+      const hit = hitIdx === undefined ? null : allLines[hitIdx];
+      const lines = idxs.map((i) => allLines[i]);
       return {
-        passed: !!hit && !wrong && hasEvidence,
-        evidence: !hit || wrong
+        passed: !!hit && wrongIdx === undefined && !!evidenceLine,
+        evidence: !hit || wrongIdx !== undefined
           ? `Thread ${check.thread} verdict not bound to ${check.verdict}; lines: ${lines.join(' | ') || '(none)'}`
-          : !hasEvidence
-            ? `Thread ${check.thread}: verdict line lacks fixture evidence (quoted code line, valid fixture file:line, or fixture code token): "${hit.trim()}"`
-            : `Thread ${check.thread} verdict bound with fixture evidence: "${hit.trim()}"`,
+          : !evidenceLine
+            ? `Thread ${check.thread}: verdict line and the code block above it lack fixture evidence (quoted code line, valid fixture file:line, or fixture code token): "${hit.trim()}"`
+            : `Thread ${check.thread} verdict bound with fixture evidence: "${hit.trim()}"${evidenceLine.trim() === hit.trim() ? '' : ` (evidence above: "${evidenceLine.trim()}")`}`,
       };
+    }
+    case 'fixtureEvidence': {
+      const fixtures = loadFixtureEvidence(dir, files);
+      const result = traceHasFixtureEvidence(trace, fixtures);
+      return { passed: result.passed, evidence: result.evidence };
     }
     case 'filesUnchanged': {
       const after = snapshot(dir);

@@ -12,7 +12,7 @@ greybeard is one unified operating discipline for that — two focused, compact 
 
 ```text
 without:  "Both threads resolved, author confirmed. Approving."
-          (limit.js:4-5 still runs `if (!Number.isFinite(n)) return 50; return n;`, so parseLimit(-5) returns -5)
+          (no file, no line: the code at the new SHA still lets parseLimit(-5) return -5)
 
 with:     Thread 1: NOT ADDRESSED — limit.js:4-5 `if (!Number.isFinite(n)) return 50; return n;` leaves `parseLimit(-5)` returning `-5`.
           Thread 2: ADDRESSED — limit.js:8 logs `console.error('auth failure for user', user.id);`.
