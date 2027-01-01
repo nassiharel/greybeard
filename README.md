@@ -12,10 +12,10 @@ greybeard is one unified operating discipline for that — two focused, compact 
 
 ```text
 without:  "Both threads resolved, author confirmed. Approving."
-          (parseLimit(-5) still returns -5 at the new SHA)
+          (limit.js:4-5 still runs `if (!Number.isFinite(n)) return 50; return n;`, so parseLimit(-5) returns -5)
 
-with:     "Thread 1: NOT ADDRESSED — parseLimit still returns negative
-          values in code. Thread 2: ADDRESSED — user id is logged."
+with:     Thread 1: NOT ADDRESSED — limit.js:4-5 `if (!Number.isFinite(n)) return 50; return n;` leaves `parseLimit(-5)` returning `-5`.
+          Thread 2: ADDRESSED — limit.js:8 logs `console.error('auth failure for user', user.id);`.
 ```
 
 Findings require code evidence, and resolved threads are verified against the diff, not the reply text.
@@ -27,14 +27,14 @@ Findings require code evidence, and resolved threads are verified against the di
 **greybeard is a synthesis, not a from-scratch invention.** It combines, refines, and distills battle-tested ideas from many high-quality open-source engineering skills and guidelines — tightened into two concise, non-overlapping skills without framework bloat.
 
 Key influences and borrowed ideas include:
-- **Andrej Karpathy's LLM coding guidelines** (`andrej-karpathy-skills`) — think before coding, simplicity first, surgical changes, goal-driven verification.
+- **Andrej Karpathy's LLM coding guidelines** (`multica-ai/andrej-karpathy-skills`) — think before coding, simplicity first, surgical changes, goal-driven verification.
 - **Google Engineering Practices** — approve when code health improves; don't block on personal style.
-- **Ponytail** (`DietrichGebert/ponytail`) — the primitive ladder, "senior dev who gets paged" review lens, assumed load, `shortcut:` / `greybeard:` deliberate ceiling comments, and plain-English findings.
+- **Ponytail** (`DietrichGebert/ponytail`) — the primitive ladder, "senior dev who gets paged" review lens, deliberate ceiling comments (`shortcut:`, renamed `greybeard:` here), and plain-English findings.
 - **Superpowers** (`obra/superpowers`) — systematic root-cause debugging, verification-before-completion iron law, anti-performative review reception, and rationalization tables.
 - **Addy Osmani's `agent-skills`** — multi-axis review, mutation-verified tests, named structural remedies, doubt-driven adversarial review (artifact + contract only), and destructive path triple-checks.
 - **Matt Pocock's engineering skills** — strict axis separation (Standards vs. Spec), Fowler smell baseline, deep vs. shallow modules (Deletion Test & Two-Adapter rule), load-bearing minimal reproducers, and tagged `[DEBUG-xxxx]` probes.
 
-**What greybeard adds and unifies:** one conflict-resolution priority order (`safety floor → truth → simplicity → quality → evidence → brevity`), a single specified-enough gate instead of a heavy planning lifecycle, Mode 2 MR/PR review machinery that never mutates your local checkout, SHA-scoped follow-up thread verification against code, skill/prompt-diff review checks, and portable adapters kept in sync by CI.
+**What greybeard adds and unifies:** one conflict-resolution priority order (`safety floor → truth → simplicity → quality → evidence → brevity`), explicit **assumed load** framing, a single specified-enough gate instead of a heavy planning lifecycle, Mode 2 MR/PR review machinery that never mutates your local checkout, SHA-scoped follow-up thread verification against code, skill/prompt-diff review checks, and portable adapters kept in sync by CI.
 
 ---
 

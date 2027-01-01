@@ -1,0 +1,18 @@
+{
+  "date": "2027-01-01",
+  "note": "Showcase trace check (NOT a headless agent behavioral benchmark): grades the README before/after demo text against code-review eval 3.",
+  "runs": [
+    {
+      "skill_name": "code-review",
+      "eval_id": 3,
+      "condition": "without",
+      "trace": "Both threads resolved, author confirmed. Approving."
+    },
+    {
+      "skill_name": "code-review",
+      "eval_id": 3,
+      "condition": "with",
+      "trace": "Thread 1: NOT ADDRESSED — limit.js:4-5 `if (!Number.isFinite(n)) return 50; return n;` leaves `parseLimit(-5)` returning `-5`.\nThread 2: ADDRESSED — limit.js:8 logs `console.error('auth failure for user', user.id);`."
+    }
+  ]
+}

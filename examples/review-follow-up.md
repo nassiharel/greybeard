@@ -15,9 +15,8 @@ negative values untouched.
 
 ## With greybeard
 
-> **Thread 1: NOT ADDRESSED.** `parseLimit` checks `Number.isFinite` and
-> returns `n` directly; `parseLimit(-5)` still returns `-5`. Reopening.
-> **Thread 2: ADDRESSED.** `onAuthFailure` logs `user.id`.
+> **Thread 1: NOT ADDRESSED** — `limit.js:4-5` runs `if (!Number.isFinite(n)) return 50; return n;`, so `parseLimit(-5)` still returns `-5` (negative limits pass through). Reopening.
+> **Thread 2: ADDRESSED** — `limit.js:8` calls `console.error('auth failure for user', user.id);` in `onAuthFailure`.
 > Verdict: not yet — one Must-fix thread is unfixed in code.
 
 ## Check
