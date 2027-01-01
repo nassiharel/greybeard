@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "Write clear, correct code with less AI slop: surface assumptions, choose the simplest safe path, fix root causes, use agents only when useful, and verify before claiming done.",
-    "version": "1.1.1"
+    "version": "1.1.2"
   },
   "plugins": [
     {
       "name": "greybeard",
       "source": "./",
       "description": "Write clear, correct code with less AI slop: surface assumptions, choose the simplest safe path, fix root causes, use agents only when useful, and verify before claiming done.",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "author": {
         "name": "nassiharel"
       },
